@@ -68,6 +68,16 @@ body {
   color: var(--bg);
 }
 
+/* Keyboard focus: a clear ring in the scene's accent colour. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+/* The skip link focuses <main> itself; no ring around the whole page. */
+main:focus {
+  outline: none;
+}
+
 /* soft glow behind the 3D */
 .glow {
   position: fixed;
@@ -112,7 +122,8 @@ main [data-interactive] {
   position: relative;
   display: flex;
   min-height: 100svh;
-  align-items: center;
+  /* safe: if the copy is taller than the screen, keep its top below the nav */
+  align-items: safe center;
   padding: 6rem clamp(1.25rem, 5vw, 5rem) 3rem;
 }
 .scene-pinned > .scene-frame {
@@ -160,10 +171,11 @@ main [data-interactive] {
   text-transform: uppercase;
   line-height: 0.92;
   letter-spacing: 0.005em;
-  font-size: clamp(2.6rem, 6.4vw, 6.2rem);
+  /* also capped by the screen height, so pinned scenes fit on short laptop screens */
+  font-size: clamp(2.4rem, min(6.4vw, 11.5svh), 6.2rem);
 }
 .display-xl {
-  font-size: clamp(3.4rem, 10vw, 9.5rem);
+  font-size: clamp(3.2rem, min(10vw, 17svh), 9.5rem);
 }
 .lede {
   color: var(--muted);
@@ -223,17 +235,40 @@ main [data-interactive] {
   opacity: var(--done);
   transition: opacity 0.4s ease;
 }
+/* Only the active card is shown (and read by screen readers); the generated step rules make it visible. */
 .swap {
   --on: 0;
+  visibility: hidden;
   opacity: var(--on);
   transform: translateY(calc((1 - var(--on)) * 14px));
   transition:
     opacity 0.45s ease,
-    transform 0.45s ease;
+    transform 0.45s ease,
+    visibility 0.45s;
   pointer-events: none;
 }
 
 /* ---------- Nav ---------- */
+/* A soft, blurred backdrop once the page moves (ScrollEngine adds .scrolled),
+   so headings scrolling under the nav never clash with the logo. */
+.nav-shade::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1.25rem;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  opacity: 0;
+  transition:
+    opacity 0.4s ease,
+    background-color 0.8s ease;
+}
+.scrolled .nav-shade::before {
+  opacity: 1;
+}
 .progress {
   transform-origin: 0 50%;
   transform: scaleX(var(--page-p, 0));
@@ -295,7 +330,8 @@ main [data-interactive] {
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .step,
-  .swap {
+  .swap,
+  .nav-shade::before {
     transition: none;
   }
 }

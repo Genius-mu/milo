@@ -1,7 +1,8 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import type { Object3D } from 'three'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { AdaptiveDpr, Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import { scrollState } from '@/lib/scrollState'
 import Tin from './Tin'
@@ -22,6 +23,27 @@ function hasWebGL() {
   } catch {
     return false
   }
+}
+
+/** The raycaster also hits hidden objects; only count what is on screen. */
+function shown(o: Object3D | null) {
+  for (; o; o = o.parent) if (!o.visible) return false
+  return true
+}
+
+/**
+ * Re-test the pointer while the page scrolls under a still mouse, so an object
+ * that scrolls away gets its pointer-out (hover and cursor never get stuck).
+ */
+function PointerSync() {
+  const lastY = useRef(-1)
+  useFrame((state) => {
+    const y = window.scrollY
+    if (y === lastY.current) return
+    lastY.current = y
+    state.events.update?.()
+  })
+  return null
 }
 
 /** One shared, fixed, transparent canvas behind the whole page. */
@@ -45,8 +67,9 @@ export default function Stage() {
         camera={{ position: [0, 0, 8], fov: 35, near: 0.1, far: 60 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         style={{ touchAction: 'pan-y' }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, setEvents }) => {
           gl.domElement.style.touchAction = 'pan-y'
+          setEvents({ filter: (hits) => hits.filter((h) => shown(h.object)) })
           // Let the intro fade once the first frames are drawn.
           requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')))
         }}
@@ -58,6 +81,7 @@ export default function Stage() {
           }}
         />
         <AdaptiveDpr pixelated={false} />
+        <PointerSync />
 
         <ambientLight intensity={0.55} />
         <directionalLight position={[4, 6, 5]} intensity={1.7} />

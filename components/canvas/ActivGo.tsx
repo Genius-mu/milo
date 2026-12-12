@@ -13,7 +13,7 @@ const MAX = 12
 export default function ActivGo() {
   const group = useRef<THREE.Group>(null!)
   const core = useRef<THREE.Mesh>(null!)
-  const halo = useRef<THREE.Mesh>(null!)
+  const halo = useRef<THREE.Sprite>(null!)
   const orbs = useRef<(THREE.Mesh | null)[]>([])
   const rings = useRef<(THREE.Mesh | null)[]>([])
   const hovered = useRef(-1)
@@ -32,6 +32,19 @@ export default function ActivGo() {
   const vitaminMat = useMemo(() => new THREE.MeshStandardMaterial({ color: PALETTE.malt, emissive: '#c77c00', emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.2 }), [])
   const mineralMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f4f1ea', emissive: '#ffffff', emissiveIntensity: 0.08, roughness: 0.2, metalness: 0.5 }), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
+  // A soft radial glow (a flat disc with a hard edge looked cheap).
+  const glow = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 128
+    const ctx = c.getContext('2d')!
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, 'rgba(255,255,255,1)')
+    g.addColorStop(0.45, 'rgba(255,255,255,0.45)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 128, 128)
+    return new THREE.CanvasTexture(c)
+  }, [])
 
   useFrame((state, dt) => {
     const w = vis('activgo')
@@ -50,7 +63,7 @@ export default function ActivGo() {
 
     const pulse = 1 + Math.sin(t * 2.2) * 0.03
     core.current.scale.setScalar(0.55 * pulse)
-    halo.current.scale.setScalar(0.9 + Math.sin(t * 2.2) * 0.05)
+    halo.current.scale.setScalar(2.7 * (1 + Math.sin(t * 2.2) * 0.04))
 
     for (let i = 0; i < MAX; i++) {
       const orb = orbs.current[i]
@@ -77,10 +90,9 @@ export default function ActivGo() {
         <icosahedronGeometry args={[1, 5]} />
         <meshStandardMaterial color={PALETTE.malt} emissive="#e08a00" emissiveIntensity={0.6} roughness={0.3} metalness={0.3} />
       </mesh>
-      <mesh ref={halo}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshBasicMaterial color={PALETTE.malt} transparent opacity={0.12} depthWrite={false} blending={THREE.AdditiveBlending} />
-      </mesh>
+      <sprite ref={halo}>
+        <spriteMaterial map={glow} color={PALETTE.malt} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </sprite>
       {Array.from({ length: MAX }, (_, i) => (
         <group key={i}>
           <mesh

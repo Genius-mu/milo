@@ -17,7 +17,7 @@ function latLon(lat: number, lon: number, r: number) {
   return new THREE.Vector3(Math.cos(phi) * Math.cos(lam) * r, Math.sin(phi) * r, -Math.cos(phi) * Math.sin(lam) * r)
 }
 
-/** Scene 8: a stylised Milo-green globe that turns to each country. */
+/** Scene 8: a stylised MILO-green globe that turns to each country. */
 export default function Globe() {
   const group = useRef<THREE.Group>(null!)
   const earth = useRef<THREE.Group>(null!)
@@ -92,7 +92,8 @@ export default function Globe() {
         <meshBasicMaterial color="#3ddc84" transparent opacity={0.08} side={THREE.BackSide} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
       <group ref={earth}>
-        <mesh>
+        {/* The earth blocks the pointer, so pins on the far side can't be hovered or clicked through it. */}
+        <mesh onPointerOver={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
           <icosahedronGeometry args={[R, 5]} />
           <meshStandardMaterial color={PALETTE.green} roughness={0.55} metalness={0.15} flatShading />
         </mesh>
@@ -135,9 +136,10 @@ export default function Globe() {
                 <sphereGeometry args={[0.055, 16, 16]} />
                 <meshStandardMaterial color={PALETTE.malt} emissive="#e08a00" emissiveIntensity={0.5} />
               </mesh>
-              {/* bigger invisible hit area for fingers */}
-              <mesh position={[0, 0.15, 0]} visible={false}>
+              {/* bigger invisible hit area for fingers (drawn with no colour or depth, so hidden objects stay unclickable) */}
+              <mesh position={[0, 0.15, 0]}>
                 <sphereGeometry args={[0.16, 8, 8]} />
+                <meshBasicMaterial colorWrite={false} depthWrite={false} />
               </mesh>
             </group>
           )
