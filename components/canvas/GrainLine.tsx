@@ -16,7 +16,7 @@ const fadeAt = (x: number) => 1 - smooth((Math.abs(x) - 1.1) / 0.9)
 
 /** Five wheat stalks fanning out from the plinth; the grain heads sit on their tips. */
 const STALK = 1.2
-const STALKS = [0, 1, 2, 3, 4].map((s) => ({ x: (s - 2) * 0.12, z: (((s * 7) % 3) - 1) * 0.12, lean: -(s - 2) * 0.09 }))
+const STALKS = [0, 1, 2, 3, 4].map((s) => ({ x: (s - 2) * 0.15, z: (((s * 7) % 3) - 1) * 0.14, lean: -(s - 2) * 0.13 }))
 
 /** Scene 5: grain → malt extract → powder → tin, on a moving line. */
 export default function GrainLine() {
