@@ -1,0 +1,89 @@
+# MILO — 3D concept site
+
+An unofficial, scroll-driven 3D concept site for MILO, built as a pitch to Nestlé.
+13 scenes, a language switch (English, Español, Bahasa Melayu) and a **country skin**
+(Global ↔ Nigeria) that swaps the facts, packs and vitamin orbs.
+
+> Unofficial concept by Mustapha Adegbite. Not affiliated with Nestlé.
+> MILO is a registered trademark of Société des Produits Nestlé S.A.
+> The site is set to `noindex` so it stays off search engines until Nestlé approves it.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm start
+```
+
+Needs Node 20.9+. Pitch links can open straight into a skin and language:
+`/?market=ng`, `/?lang=es`, `/?market=ng&lang=ms`.
+
+## Stack
+
+Next.js 16 (App Router, Turbopack) · Tailwind CSS 4 · React Three Fiber 9 + drei 10 · three.js · Lenis.
+Fonts (Anton + Inter) are bundled through @fontsource, so the build needs no Google Fonts call.
+No 3D model files: every object is built in code and every label is drawn on a canvas.
+
+## How it works
+
+- `components/ScrollEngine.tsx` is the heart of the site. One loop measures every scene each frame. It writes the progress into `lib/scrollState.ts` and sets CSS variables (`--p`, `--pin`) and `data-step` on each section. It also picks the background theme.
+- `components/canvas/*` is one shared, fixed canvas behind the page. Each 3D piece reads `scrollState` inside `useFrame`, so scrolling never re-renders React.
+  - `Tin.tsx` is the hero tin, shared by 6 scenes (it blends between poses, splits open for "What's inside" and turns vintage for "Since 1934").
+  - `Pour`, `ActivGo`, `GrainLine`, `Gates`, `Globe`, `Ball`, `Packs`, `Mug`, `Tomorrow` are one per scene.
+  - `helpers.ts`: `getAnchor()` puts the 3D on the right half on desktop and the top half on phones.
+- `components/sections/*` holds the 13 scenes of text. Pinned scenes stay on screen while their animation plays (`pin={240}` = 240vh tall).
+- Step lists light up through CSS (`.step`, `.swap`, `--on`, `--done`), with no React state.
+
+## Edit the words and facts
+
+| What | Where |
+| --- | --- |
+| Global copy | `content/en.ts`, `content/es.ts`, `content/ms.ts` |
+| Nigeria skin (only what differs) | `content/skins.ts` |
+| The 8 globe countries | `content/countries.ts` |
+
+Keep every fact in Nestlé's own wording. Don't add new nutrition claims.
+
+**Add a language:** copy `content/en.ts` to a new file and translate it. Then add it to `LANGS` in `content/types.ts`, to `BASE` in `lib/i18n.tsx`, and add the same key in `skins.ts` and `countries.ts`. TypeScript will flag anything you missed.
+
+**Add a country skin (e.g. Malaysia):** add a `my` entry in `skins.ts` and add `'my'` to the `Market` type. Then add a button for it in `components/ui/Nav.tsx`.
+
+## Google Flow video slots
+
+Two scenes can play a Flow clip instead of the 3D. The clip is scrubbed by scroll:
+
+| File | Scene | Prompt idea for Flow |
+| --- | --- | --- |
+| `public/media/pour.mp4` | 2. The Pour | Slow-motion macro: chocolate malt powder pours from a tilted plain green tin into a clear glass of milk and swirls in, soft splash, cream background, studio light, square frame |
+| `public/media/yourway.mp4` | 11. Your Way | A steaming mug of chocolate malt drink turns into a tall iced glass, then a heap of crunchy powder lands on top, dark cocoa background, square frame |
+
+Ask for a "plain green tin" in the prompts so Flow doesn't invent a garbled logo. Keep each clip 4 to 6 seconds. Then encode it with a keyframe on every frame, so scrubbing is smooth:
+
+```bash
+ffmpeg -i flow-clip.mp4 -an -vf "scale=1080:-2" -c:v libx264 -preset veryfast -crf 24 -g 1 -pix_fmt yuv420p -movflags +faststart public/media/pour.mp4
+```
+
+Drop the file in, refresh, and the scene switches to the video. Delete it and the 3D comes back.
+
+## Performance
+
+- Runs one canvas with a pixel ratio of at most 1.5. Weak phones (4 cores or fewer, or 3 GB RAM or less) get fewer particles and a pixel ratio of 1. `PerformanceMonitor` drops quality further if the frame rate falls.
+- The lighting is procedural (`Lightformer`), so there's no HDR download.
+- If someone has turned on "reduce motion", smooth scroll is off and idle animations slow down.
+- Without WebGL, the text site still works.
+
+## Before you pitch
+
+- [ ] Deploy to Vercel and add a **custom domain**. Some Airtel lines in Nigeria can't open `*.vercel.app` sites.
+- [ ] Check the footer links for Malaysia and Colombia in `content/countries.ts` (the other six are verified).
+- [ ] Recheck the Kenya fact and the Nigeria range on the live Nestlé sites.
+- [ ] Confirm which global tagline Nestlé uses ("Energy to go further" varies by market).
+- [ ] Record a 30–45 second walkthrough: hero → open the tin → globe → switch to Nigeria → switch to Español.
+
+## Sources for the facts
+
+Nestlé CWA MILO FAQs (nestle-cwa.com/en/milo-faqs) · milo.com.ng · milo.com.au (history) ·
+Nestlé Australia press · Nestlé Singapore (MILO) · milo.com.ph (heritage) · ThisDay, 5 Dec 2026
+(Ogun investment) · Wikipedia: Milo (drink), Milo dinosaur.

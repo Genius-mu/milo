@@ -1,0 +1,34 @@
+import * as THREE from 'three'
+import type { RootState } from '@react-three/fiber'
+import { scrollState, type SectionId } from '@/lib/scrollState'
+
+export const damp = THREE.MathUtils.damp
+export const lerp = THREE.MathUtils.lerp
+
+/**
+ * Where the 3D lives on screen.
+ * Desktop: the right half (text sits on the left).
+ * Phone (portrait): the top half (text sits at the bottom).
+ */
+export function getAnchor(state: RootState) {
+  const vp = state.viewport.getCurrentViewport(state.camera, [0, 0, 0])
+  const aspect = vp.width / vp.height
+  const mobile = aspect < 0.85
+  if (mobile) {
+    return { x: 0, y: vp.height * 0.2, s: Math.min(0.78, vp.width / 4.6), mobile, vw: vp.width, vh: vp.height }
+  }
+  return { x: vp.width * 0.24, y: -0.05, s: Math.min(1.1, vp.height / 4.8, vp.width / 9), mobile, vw: vp.width, vh: vp.height }
+}
+
+/** How visible a scene's 3D should be (0 → 1), with a soft ease. */
+export function vis(id: SectionId) {
+  if (scrollState.videoOverride[id]) return 0
+  const w = scrollState.sections[id].w
+  return w * w * (3 - 2 * w)
+}
+
+/** Shared world position of the tin's mouth (used by the pour stream). */
+export const tinMouth = new THREE.Vector3(0, 10, 0)
+
+/** The quality scene moves the tin through the gates along x. */
+export const qualityTinX = (pin: number) => lerp(-2.1, 2.1, pin)
