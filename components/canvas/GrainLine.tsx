@@ -67,7 +67,7 @@ export default function GrainLine() {
     const pos = Math.min(3, pin * 4 - 0.5)
     slide.current = damp(slide.current, -Math.max(0, pos) * GAP, 4, dt)
     track.current.position.x = slide.current
-    beltTex.offset.x = (-slide.current * BELT_REPEAT) / BELT
+    beltTex.offset.setX((-slide.current * BELT_REPEAT) / BELT)
 
     stations.current.forEach((s, i) => {
       if (!s) return

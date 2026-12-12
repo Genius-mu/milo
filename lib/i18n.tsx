@@ -66,8 +66,11 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     const params = new URLSearchParams(window.location.search)
     const urlMarket = params.get('market')
     const urlLang = params.get('lang')
+    // Saved choices can only be read after hydration, so the server and first client render match.
+    /* eslint-disable react-hooks/set-state-in-effect */
     setLangState(urlLang === 'es' || urlLang === 'ms' || urlLang === 'en' ? urlLang : read('milo-lang', ['en', 'es', 'ms'] as const, 'en'))
     setMarketState(urlMarket === 'ng' || urlMarket === 'global' ? urlMarket : read('milo-market', ['global', 'ng'] as const, 'global'))
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [])
 
   useEffect(() => {

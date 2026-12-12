@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState } from '@/lib/scrollState'
 import { PALETTE } from '@/lib/textures'
-import { damp, getAnchor, vis } from './helpers'
+import { damp, getAnchor, hash, vis } from './helpers'
 
 /** Scene 11: hot mug → iced glass → crunchy top. */
 export default function Mug() {
@@ -32,7 +32,7 @@ export default function Mug() {
 
   const steamCount = 18
   const rainCount = scrollState.lowPower ? 60 : 140
-  const seeds = useMemo(() => Array.from({ length: Math.max(steamCount, rainCount) }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random() * 0.35, p: Math.random(), s: 0.5 + Math.random() })), [rainCount])
+  const seeds = useMemo(() => Array.from({ length: Math.max(steamCount, rainCount) }, (_, i) => ({ a: hash(i * 4) * Math.PI * 2, r: hash(i * 4 + 1) * 0.35, p: hash(i * 4 + 2), s: 0.5 + hash(i * 4 + 3) })), [rainCount])
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
   useFrame((state, dt) => {

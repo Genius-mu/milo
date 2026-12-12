@@ -5,6 +5,12 @@ import { scrollState, smooth, type SectionId } from '@/lib/scrollState'
 export const damp = THREE.MathUtils.damp
 export const lerp = THREE.MathUtils.lerp
 
+/** Repeatable 0 → 1 noise for scattering particles (pure, unlike Math.random, so it is safe in useMemo). */
+export const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+
 /**
  * Where the 3D lives on screen.
  * Desktop: the right half (text sits on the left).

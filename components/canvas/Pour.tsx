@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState, smooth } from '@/lib/scrollState'
-import { damp, getAnchor, tinMouth, vis } from './helpers'
+import { damp, getAnchor, hash, tinMouth, vis } from './helpers'
 
 const GLASS_H = 1.3
 const MILK = new THREE.Color('#f7f1e6')
@@ -21,10 +21,10 @@ export default function Pour() {
   const count = scrollState.lowPower ? 220 : 520
   const splashCount = 48
   const seeds = useMemo(
-    () => Array.from({ length: count }, () => ({ phase: Math.random(), ox: (Math.random() - 0.5) * 0.12, oz: (Math.random() - 0.5) * 0.12, gate: Math.random(), size: 0.6 + Math.random() * 0.8 })),
+    () => Array.from({ length: count }, (_, i) => ({ phase: hash(i * 5), ox: (hash(i * 5 + 1) - 0.5) * 0.12, oz: (hash(i * 5 + 2) - 0.5) * 0.12, gate: hash(i * 5 + 3), size: 0.6 + hash(i * 5 + 4) * 0.8 })),
     [count],
   )
-  const drops = useMemo(() => Array.from({ length: splashCount }, (_, i) => ({ angle: (i / splashCount) * Math.PI * 2, speed: 0.6 + Math.random() * 0.8, phase: Math.random() })), [])
+  const drops = useMemo(() => Array.from({ length: splashCount }, (_, i) => ({ angle: (i / splashCount) * Math.PI * 2, speed: 0.6 + hash(5000 + i * 2) * 0.8, phase: hash(5001 + i * 2) })), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const local = useMemo(() => new THREE.Vector3(), [])
   const fill = useRef(0)

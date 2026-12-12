@@ -48,15 +48,13 @@ function PointerSync() {
 
 /** One shared, fixed, transparent canvas behind the whole page. */
 export default function Stage() {
-  const [ok, setOk] = useState<boolean | null>(null)
-  const [dpr, setDpr] = useState<number>(1.5)
+  // Stage only runs in the browser (StageLoader loads it with ssr: false), so these can be read up front.
+  const [ok] = useState(hasWebGL)
+  const [dpr, setDpr] = useState(() => (scrollState.lowPower ? 1 : 1.5))
 
   useEffect(() => {
-    const supported = hasWebGL()
-    setOk(supported)
-    if (scrollState.lowPower) setDpr(1)
-    if (!supported) document.documentElement.classList.add('ready', 'no-webgl')
-  }, [])
+    if (!ok) document.documentElement.classList.add('ready', 'no-webgl')
+  }, [ok])
 
   if (!ok) return null
 
