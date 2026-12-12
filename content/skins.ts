@@ -14,8 +14,8 @@ const ng: Skin = {
       fact: 'Made in Nigeria',
     },
     pour: {
-      body: 'No extra sugar needed. Milo already has some.',
-      steps: ['4 teaspoons of Milo', 'Add hot water and stir', 'Add 2 tsp powdered or 2 tbsp evaporated milk'],
+      body: 'No extra sugar needed. MILO already has some.',
+      steps: ['4 teaspoons of MILO', 'Add hot water and stir', 'Add 2 tsp powdered or 2 tbsp evaporated milk'],
     },
     inside: {
       body: 'Malt, milk and cocoa, with no added flavours or colours.',
@@ -41,7 +41,7 @@ const ng: Skin = {
     },
     quality: {
       body: 'Made at Nestlé factories in Nigeria since the 1980s.',
-      fact: "New Milo line in Ogun State with Nestlé's largest vacuum band dryer worldwide (2026)",
+      fact: 'New MILO line in Ogun State with Nestlé’s largest vacuum band dryer worldwide (2026)',
       genuine: 'Buy from authorised sellers. Report suspected fakes to Nestlé consumer services.',
     },
     champions: {
@@ -76,8 +76,8 @@ const ng: Skin = {
       fact: 'Hecho en Nigeria',
     },
     pour: {
-      body: 'No necesita azúcar extra. Milo ya trae.',
-      steps: ['4 cucharaditas de Milo', 'Agua caliente y revolver', '2 cdtas de leche en polvo o 2 cdas de leche evaporada'],
+      body: 'No necesita azúcar extra. MILO ya trae.',
+      steps: ['4 cucharaditas de MILO', 'Agua caliente y revolver', '2 cdtas de leche en polvo o 2 cdas de leche evaporada'],
     },
     inside: {
       body: 'Malta, leche y cacao, sin sabores ni colores añadidos.',
@@ -103,7 +103,7 @@ const ng: Skin = {
     },
     quality: {
       body: 'Hecho en fábricas de Nestlé en Nigeria desde los años 80.',
-      fact: 'Nueva línea de Milo en Ogun con el mayor secador de banda al vacío de Nestlé en el mundo (2026)',
+      fact: 'Nueva línea de MILO en Ogun con el mayor secador de banda al vacío de Nestlé en el mundo (2026)',
       genuine: 'Compra a vendedores autorizados. Reporta posibles falsificaciones a Nestlé.',
     },
     champions: {
@@ -138,8 +138,8 @@ const ng: Skin = {
       fact: 'Dibuat di Nigeria',
     },
     pour: {
-      body: 'Tidak perlu gula tambahan. Milo sudah ada gula.',
-      steps: ['4 sudu teh Milo', 'Tambah air panas dan kacau', 'Tambah 2 sudu teh susu tepung atau 2 sudu besar susu sejat'],
+      body: 'Tidak perlu gula tambahan. MILO sudah ada gula.',
+      steps: ['4 sudu teh MILO', 'Tambah air panas dan kacau', 'Tambah 2 sudu teh susu tepung atau 2 sudu besar susu sejat'],
     },
     inside: {
       body: 'Malt, susu dan koko, tanpa perisa atau pewarna tambahan.',
@@ -165,7 +165,7 @@ const ng: Skin = {
     },
     quality: {
       body: 'Dibuat di kilang Nestlé di Nigeria sejak 1980-an.',
-      fact: 'Barisan Milo baharu di Ogun dengan pengering jalur vakum terbesar Nestlé di dunia (2026)',
+      fact: 'Barisan MILO baharu di Ogun dengan pengering jalur vakum terbesar Nestlé di dunia (2026)',
       genuine: 'Beli daripada penjual sah. Laporkan produk yang disyaki palsu kepada Nestlé.',
     },
     champions: {

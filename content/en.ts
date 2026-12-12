@@ -24,10 +24,10 @@ export const en: Copy = {
     eyebrow: 'The pour',
     title: 'Every great day starts here',
     body: 'Hot or cold, with milk or water. Mix it your way.',
-    steps: ['Spoon in Milo', 'Add milk or water', 'Stir, or keep the crunchy top'],
+    steps: ['Spoon in MILO', 'Add milk or water', 'Stir, or keep the crunchy top'],
   },
   inside: {
-    eyebrow: "What's inside",
+    eyebrow: 'What’s inside',
     title: 'Three things at the heart',
     body: 'Open the tin and you find the same three heroes, everywhere in the world.',
     layers: [
@@ -67,9 +67,9 @@ export const en: Copy = {
     eyebrow: 'Our story',
     title: 'Since 1934',
     items: [
-      { year: '1934', text: 'Thomas Mayne launches Milo at the Sydney Royal Easter Show.' },
+      { year: '1934', text: 'Thomas Mayne launches MILO at the Sydney Royal Easter Show.' },
       { year: '1930s', text: 'Made to help children get the nutrients they were missing.' },
-      { year: '1960s', text: 'Milo reaches Nigeria and the Philippines.' },
+      { year: '1960s', text: 'MILO reaches Nigeria and the Philippines.' },
       { year: '1974', text: 'The first National MILO Marathon runs in the Philippines.' },
       { year: 'Today', text: 'Loved in more than 40 countries.' },
     ],
@@ -84,18 +84,18 @@ export const en: Copy = {
   champions: {
     eyebrow: 'Champions',
     title: 'Fuel for champions',
-    body: 'Wherever kids play, Milo is there.',
-    items: ['"Malaysia Boleh!" — a sports cry Milo helped make famous', 'The National MILO Marathon, running since 1974', 'School sport on every continent'],
+    body: 'Wherever kids play, MILO is there.',
+    items: ['“Malaysia Boleh!” — a sports cry MILO helped make famous', 'The National MILO Marathon, running since 1974', 'School sport on every continent'],
   },
   range: {
     eyebrow: 'The range',
-    title: 'Milo, every format',
+    title: 'MILO, every format',
     body: 'Spin the shelf. Tap a pack.',
     packs: [
       { name: 'Powder tin', note: 'The classic', shape: 'tin' },
       { name: 'Sachet', note: 'One cup, anywhere', shape: 'sachet' },
       { name: 'Ready to drink', note: 'Grab and go', shape: 'rtd' },
-      { name: 'Cereal', note: 'Milo for breakfast', shape: 'box' },
+      { name: 'Cereal', note: 'MILO for breakfast', shape: 'box' },
       { name: 'Nuggets', note: 'Crunchy bites', shape: 'bag' },
       { name: 'Bars', note: 'Snack time', shape: 'bar' },
     ],
@@ -121,8 +121,8 @@ export const en: Copy = {
     ],
   },
   footer: {
-    title: 'Find your Milo',
-    body: 'Pick your country to visit its local Milo site.',
+    title: 'Find your MILO',
+    body: 'Pick your country to visit its local MILO site.',
     pick: 'Pick a country',
     credit: 'Unofficial concept by Mustapha Adegbite. Not affiliated with Nestlé.',
     trademark: 'MILO is a registered trademark of Société des Produits Nestlé S.A.',
