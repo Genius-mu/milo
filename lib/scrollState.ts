@@ -25,6 +25,12 @@ export const SECTION_IDS = [
 
 export type SectionId = (typeof SECTION_IDS)[number]
 
+/**
+ * Scenes that share the tin. Neighbouring tin scenes hand the tin over to each
+ * other; every other change of scene swaps one object out before the next comes in.
+ */
+export const TIN_SCENES: SectionId[] = ['hero', 'pour', 'inside', 'quality', 'since', 'footer']
+
 export type SectionState = {
   /** 0 → 1 while the section crosses the screen (0.5 = centred). */
   p: number
@@ -32,11 +38,16 @@ export type SectionState = {
   pin: number
   /** 0 → 1 how much this section "owns" the screen right now. */
   w: number
+  /**
+   * 0 → 1 how much this section's 3D may show. Only one scene (or one run of
+   * neighbouring tin scenes) is above 0 at a time, so two scenes' objects never overlap.
+   */
+  v: number
   /** Active step for sections that have steps (data-steps). */
   step: number
 }
 
-const blank = (): SectionState => ({ p: 0, pin: 0, w: 0, step: 0 })
+const blank = (): SectionState => ({ p: 0, pin: 0, w: 0, v: 0, step: 0 })
 
 export const scrollState = {
   /** 0 → 1 over the whole page. */

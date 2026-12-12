@@ -21,7 +21,7 @@ export default function World() {
         {COUNTRIES.map((country, i) => {
           const t = country.text[lang]
           return (
-            <article key={country.id} data-i={i} className="swap absolute inset-0 rounded-2xl border border-[var(--line)] bg-[var(--chip)] p-5 backdrop-blur" aria-live="polite">
+            <article key={country.id} data-i={i} className="swap absolute inset-0 rounded-2xl border border-[var(--line)] bg-[var(--chip)] p-5 backdrop-blur">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-display text-3xl uppercase tracking-wide">{t.name}</h3>
                 <span className="text-xs font-bold tabular-nums text-[var(--muted)]">

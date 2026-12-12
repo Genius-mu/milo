@@ -24,7 +24,7 @@ export default function Page() {
       <div className="glow" aria-hidden="true" />
       <StageLoader />
       <Nav />
-      <main id="content">
+      <main id="content" tabIndex={-1}>
         <Hero />
         <Pour />
         <Inside />

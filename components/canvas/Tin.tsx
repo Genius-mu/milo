@@ -3,9 +3,9 @@
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { scrollState, smooth, type SectionId } from '@/lib/scrollState'
+import { TIN_SCENES, scrollState, smooth, type SectionId } from '@/lib/scrollState'
 import { tinLabel, PALETTE } from '@/lib/textures'
-import { damp, getAnchor, lerp, qualityTinX, tinMouth, vis } from './helpers'
+import { damp, getAnchor, lerp, qualityTinX, tinMouth } from './helpers'
 
 const R = 0.62
 const H = 1.6
@@ -36,8 +36,6 @@ function poseFor(id: SectionId, t: number, mobile: boolean): Pose | null {
       return null
   }
 }
-
-const TIN_SCENES: SectionId[] = ['hero', 'pour', 'inside', 'quality', 'since', 'footer']
 
 export default function Tin() {
   const root = useRef<THREE.Group>(null!)
@@ -96,11 +94,16 @@ export default function Tin() {
     const a = getAnchor(state)
 
     // Blend the poses of every scene the tin is in, weighted by visibility.
+    // `presence` shrinks the tin away before another scene's object takes the stage.
     let total = 0
+    let presence = 0
     const target: Pose = { ...ZERO }
     for (const id of TIN_SCENES) {
-      const w = vis(id)
+      if (scrollState.videoOverride[id]) continue
+      const st = scrollState.sections[id]
+      const w = smooth(st.w)
       if (w < 0.001) continue
+      presence = Math.max(presence, st.v)
       const p = poseFor(id, t, a.mobile)
       if (!p) continue
       total += w
@@ -111,7 +114,7 @@ export default function Tin() {
       ;(Object.keys(target) as (keyof Pose)[]).forEach((k) => {
         if (k !== 's') target[k] /= total
       })
-      target.s = target.s / total * Math.min(1, total)
+      target.s = (target.s / total) * Math.min(1, total) * smooth(presence)
     } else {
       Object.assign(target, { ...c, s: 0 })
     }

@@ -3,18 +3,27 @@
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { scrollState } from '@/lib/scrollState'
+import { scrollState, smooth } from '@/lib/scrollState'
 import { PALETTE, tinWrapLabel } from '@/lib/textures'
 import { damp, getAnchor, vis } from './helpers'
 
 const GAP = 1.55
+/** The belt stays put (only its surface moves), so the line never runs into the copy. */
+const BELT = GAP * 2.6
+const BELT_REPEAT = 6.5
+/** Stations shrink away as they near the ends of the belt. */
+const fadeAt = (x: number) => 1 - smooth((Math.abs(x) - 1.1) / 0.9)
+
+/** Five wheat stalks fanning out from the plinth; the grain heads sit on their tips. */
+const STALK = 1.2
+const STALKS = [0, 1, 2, 3, 4].map((s) => ({ x: (s - 2) * 0.12, z: (((s * 7) % 3) - 1) * 0.12, lean: -(s - 2) * 0.09 }))
 
 /** Scene 5: grain → malt extract → powder → tin, on a moving line. */
 export default function GrainLine() {
   const group = useRef<THREE.Group>(null!)
   const track = useRef<THREE.Group>(null!)
-  const belt = useRef<THREE.Mesh>(null!)
   const stations = useRef<(THREE.Group | null)[]>([])
+  const sizes = useRef<number[]>([])
   const grains = useRef<THREE.InstancedMesh>(null!)
   const crumbs = useRef<THREE.InstancedMesh>(null!)
   const slide = useRef(0)
@@ -31,7 +40,7 @@ export default function GrainLine() {
     for (let x = 0; x < 256; x += 32) ctx.fillRect(x, 0, 14, 32)
     const tex = new THREE.CanvasTexture(c)
     tex.wrapS = THREE.RepeatWrapping
-    tex.repeat.set(12, 1)
+    tex.repeat.set(BELT_REPEAT, 1)
     return tex
   }, [])
 
@@ -58,13 +67,15 @@ export default function GrainLine() {
     const pos = Math.min(3, pin * 4 - 0.5)
     slide.current = damp(slide.current, -Math.max(0, pos) * GAP, 4, dt)
     track.current.position.x = slide.current
-    beltTex.offset.x = -slide.current * 0.5
+    beltTex.offset.x = (-slide.current * BELT_REPEAT) / BELT
 
     stations.current.forEach((s, i) => {
       if (!s) return
       const on = i === step
-      const target = on ? 1.15 : 0.8
-      s.scale.setScalar(damp(s.scale.x, target, 6, dt))
+      const size = (sizes.current[i] = damp(sizes.current[i] ?? 0.8, on ? 1.15 : 0.8, 6, dt))
+      const fade = fadeAt(i * GAP + slide.current)
+      s.visible = fade > 0.01
+      s.scale.setScalar(Math.max(0.001, size * fade))
       s.position.y = 0.25 + (on ? Math.sin(t * 2) * 0.05 : 0)
       s.rotation.y += dt * (on ? 0.6 : 0.15)
     })
@@ -73,15 +84,16 @@ export default function GrainLine() {
     placed.current = true
 
     // Static instances, placed once: grain heads and powder crumbs.
+    // Each head runs up its stalk's own line, grains alternating left and right.
     let k = 0
-    for (let stalk = 0; stalk < 5; stalk++) {
-      const sx = (stalk - 2) * 0.16
-      const sz = ((stalk * 7) % 3 - 1) * 0.12
-      const lean = (stalk - 2) * 0.08
+    for (const st of STALKS) {
+      const dx = -Math.sin(st.lean)
+      const dy = Math.cos(st.lean)
       for (let j = 0; j < 14; j++) {
-        const y = 0.75 + j * 0.045
-        dummy.position.set(sx + lean * y + (j % 2 ? 0.03 : -0.03), y, sz)
-        dummy.rotation.set(0, 0, (j % 2 ? -0.5 : 0.5) + lean)
+        const along = 0.7 + j * 0.036
+        const side = j % 2 ? 1 : -1
+        dummy.position.set(st.x + dx * along + dy * side * 0.026, dy * along - dx * side * 0.026, st.z)
+        dummy.rotation.set(0, 0, st.lean - side * 0.5)
         dummy.scale.set(0.025, 0.045, 0.025)
         dummy.updateMatrix()
         grains.current.setMatrixAt(k++, dummy.matrix)
@@ -119,18 +131,17 @@ export default function GrainLine() {
 
   return (
     <group ref={group}>
+      <mesh>
+        <boxGeometry args={[BELT, 0.12, 0.9]} />
+        <meshStandardMaterial map={beltTex} roughness={0.8} />
+      </mesh>
       <group ref={track}>
-        <mesh ref={belt} position={[1.5 * GAP, 0, 0]}>
-          <boxGeometry args={[GAP * 5, 0.12, 0.9]} />
-          <meshStandardMaterial map={beltTex} roughness={0.8} />
-        </mesh>
-
         {station(
           0,
           <group>
-            {[0, 1, 2, 3, 4].map((s) => (
-              <mesh key={s} position={[(s - 2) * 0.16 + (s - 2) * 0.03, 0.42, ((s * 7) % 3 - 1) * 0.12]} rotation={[0, 0, (s - 2) * 0.08]}>
-                <cylinderGeometry args={[0.012, 0.016, 0.85, 6]} />
+            {STALKS.map((st, s) => (
+              <mesh key={s} position={[st.x - (Math.sin(st.lean) * STALK) / 2, (Math.cos(st.lean) * STALK) / 2, st.z]} rotation={[0, 0, st.lean]}>
+                <cylinderGeometry args={[0.012, 0.016, STALK, 6]} />
                 <meshStandardMaterial color="#c9a45c" roughness={0.8} />
               </mesh>
             ))}

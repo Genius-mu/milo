@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { RootState } from '@react-three/fiber'
-import { scrollState, type SectionId } from '@/lib/scrollState'
+import { scrollState, smooth, type SectionId } from '@/lib/scrollState'
 
 export const damp = THREE.MathUtils.damp
 export const lerp = THREE.MathUtils.lerp
@@ -20,11 +20,14 @@ export function getAnchor(state: RootState) {
   return { x: vp.width * 0.24, y: -0.05, s: Math.min(1.1, vp.height / 4.8, vp.width / 9), mobile, vw: vp.width, vh: vp.height }
 }
 
-/** How visible a scene's 3D should be (0 → 1), with a soft ease. */
+/**
+ * How visible a scene's 3D should be (0 → 1), with a soft ease.
+ * The outgoing scene clears the stage before the next one comes in, so objects never collide.
+ */
 export function vis(id: SectionId) {
   if (scrollState.videoOverride[id]) return 0
-  const w = scrollState.sections[id].w
-  return w * w * (3 - 2 * w)
+  const s = scrollState.sections[id]
+  return smooth(Math.min(s.w, s.v))
 }
 
 /** Shared world position of the tin's mouth (used by the pour stream). */

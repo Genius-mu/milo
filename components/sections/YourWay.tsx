@@ -17,9 +17,9 @@ export default function YourWay() {
       <p className="lede reveal mt-5" style={d(2)}>
         {c.body}
       </p>
-      <div className="reveal mt-8 flex gap-2" role="tablist" style={d(3)}>
+      <div className="reveal mt-8 flex gap-2" style={d(3)}>
         {c.modes.map((m, i) => (
-          <button key={m.title} data-i={i} role="tab" onClick={() => scrollToStep('yourway', i, n)} className="step chip !px-4 !py-2 text-sm font-bold">
+          <button key={m.title} data-i={i} onClick={() => scrollToStep('yourway', i, n)} className="step chip !px-4 !py-2 text-sm font-bold">
             <span aria-hidden="true">{ICON[i]}</span>
             {m.title}
           </button>

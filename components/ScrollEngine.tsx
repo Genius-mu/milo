@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
-import { SECTION_IDS, clamp01, scrollState, smooth } from '@/lib/scrollState'
+import { SECTION_IDS, TIN_SCENES, clamp01, scrollState, smooth } from '@/lib/scrollState'
 
 /**
  * One loop drives the whole page:
@@ -22,14 +22,20 @@ export default function ScrollEngine() {
     scrollState.lowPower = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 3
 
     // CSS rules that light up the active step (--on) and the steps already done (--done).
+    // They are written for as many steps as the longest list on the page, and again
+    // if a list grows (the step count changes with market and language).
     const style = document.createElement('style')
-    let css = ''
-    for (let s = 0; s < 10; s++) {
-      css += `[data-step="${s}"] [data-i="${s}"]{--on:1}`
-      for (let i = 0; i <= s; i++) css += `[data-step="${s}"] [data-i="${i}"]{--done:1}`
-    }
-    style.textContent = css
     document.head.appendChild(style)
+    let ruleSteps = 0
+    const writeStepRules = (n: number) => {
+      let css = ''
+      for (let s = 0; s < n; s++) {
+        css += `[data-step="${s}"] [data-i="${s}"]{--on:1;visibility:visible}`
+        for (let i = 0; i <= s; i++) css += `[data-step="${s}"] [data-i="${i}"]{--done:1}`
+      }
+      style.textContent = css
+      ruleSteps = n
+    }
 
     const lenis = reduced ? null : new Lenis({ lerp: 0.11, smoothWheel: true, autoRaf: false, anchors: true })
     scrollState.lenis = lenis
@@ -37,7 +43,20 @@ export default function ScrollEngine() {
     const els = SECTION_IDS.map((id) => document.getElementById(`s-${id}`))
     const lastStep: number[] = SECTION_IDS.map(() => -1)
     let lastTheme = ''
+    let scrolled = false
     let raf = 0
+
+    // Neighbouring tin scenes form one run: the 3D only swaps objects at the edges of a run.
+    const tin = new Set<string>(TIN_SCENES)
+    const linked = (a: number, b: number) => tin.has(SECTION_IDS[a]) && tin.has(SECTION_IDS[b])
+    const runStart = SECTION_IDS.map((_, i) => {
+      while (i > 0 && linked(i, i - 1)) i--
+      return i
+    })
+    const runEnd = SECTION_IDS.map((_, i) => {
+      while (i < SECTION_IDS.length - 1 && linked(i, i + 1)) i++
+      return i
+    })
 
     const onPointer = (e: PointerEvent) => {
       scrollState.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
@@ -51,11 +70,12 @@ export default function ScrollEngine() {
       const centre = vh / 2
       let best = -1
       let bestW = 0
+      const rects = els.map((el) => el?.getBoundingClientRect())
 
       els.forEach((el, idx) => {
-        if (!el) return
+        const r = rects[idx]
+        if (!el || !r) return
         const id = SECTION_IDS[idx]
-        const r = el.getBoundingClientRect()
         const st = scrollState.sections[id]
 
         st.p = clamp01((vh - r.top) / (vh + r.height))
@@ -65,8 +85,14 @@ export default function ScrollEngine() {
         const dist = r.top > centre ? r.top - centre : r.bottom < centre ? centre - r.bottom : 0
         st.w = 1 - smooth(dist / (vh * 0.45))
 
+        // How far the middle of the screen sits inside this scene's run (0 at its edges).
+        const top = rects[runStart[idx]]?.top ?? r.top
+        const bottom = rects[runEnd[idx]]?.bottom ?? r.bottom
+        st.v = clamp01(Math.min(centre - top, bottom - centre) / (vh * 0.3))
+
         const steps = Number(el.dataset.steps || 0)
         if (steps > 0) {
+          if (steps > ruleSteps) writeStepRules(steps)
           st.step = Math.min(steps - 1, Math.floor(st.pin * steps))
           if (st.step !== lastStep[idx]) {
             el.dataset.step = String(st.step)
@@ -92,6 +118,13 @@ export default function ScrollEngine() {
         }
       }
 
+      // The nav gets a soft backdrop once the page has moved, so copy scrolling under it stays clear of the logo.
+      const isScrolled = window.scrollY > 24
+      if (isScrolled !== scrolled) {
+        document.documentElement.classList.toggle('scrolled', isScrolled)
+        scrolled = isScrolled
+      }
+
       const max = document.documentElement.scrollHeight - vh
       scrollState.progress = max > 0 ? clamp01(window.scrollY / max) : 0
       document.documentElement.style.setProperty('--page-p', scrollState.progress.toFixed(4))
@@ -106,6 +139,7 @@ export default function ScrollEngine() {
       lenis?.destroy()
       scrollState.lenis = null
       style.remove()
+      document.documentElement.classList.remove('scrolled')
     }
   }, [])
 
