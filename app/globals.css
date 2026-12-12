@@ -264,8 +264,8 @@ main [data-interactive] {
   border-radius: 1.75rem;
   right: clamp(1.25rem, 5vw, 5rem);
   top: 50%;
-  width: min(46vw, 62svh);
-  aspect-ratio: 1;
+  width: min(48vw, 860px);
+  aspect-ratio: 16 / 9;
   transform: translateY(-50%);
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.5);
 }
@@ -278,9 +278,9 @@ main [data-interactive] {
   .scene-media {
     left: 1.25rem;
     right: 1.25rem;
-    top: 5rem;
+    top: 5.5rem;
     width: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     transform: none;
   }
 }

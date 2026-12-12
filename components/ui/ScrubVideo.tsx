@@ -6,10 +6,13 @@ import { scrollState, type SectionId } from '@/lib/scrollState'
 /**
  * Google Flow slot. Drop a clip at /public/media/<name>.mp4 and it replaces
  * the 3D for that scene, scrubbed by scroll. No file = the 3D version plays.
- * Encode with a keyframe on every frame so scrubbing is smooth (see README).
+ * The video only starts downloading when its scene is close, so it never
+ * slows down the first load. Encode with a keyframe on every frame so
+ * scrubbing is smooth (see README).
  */
 export default function ScrubVideo({ id, src }: { id: SectionId; src: string }) {
   const [found, setFound] = useState(false)
+  const [near, setNear] = useState(false)
   const ref = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -29,8 +32,20 @@ export default function ScrubVideo({ id, src }: { id: SectionId; src: string }) 
     }
   }, [id, src])
 
+  // Mount the <video> once the scene is about one screen away.
   useEffect(() => {
-    if (!found) return
+    if (!found || near) return
+    let raf = 0
+    const watch = () => {
+      if (scrollState.sections[id].p > 0) setNear(true)
+      else raf = requestAnimationFrame(watch)
+    }
+    raf = requestAnimationFrame(watch)
+    return () => cancelAnimationFrame(raf)
+  }, [found, near, id])
+
+  useEffect(() => {
+    if (!near) return
     let raf = 0
     let cur = 0
     const loop = () => {
@@ -44,12 +59,14 @@ export default function ScrubVideo({ id, src }: { id: SectionId; src: string }) 
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [found, id])
+  }, [near, id])
 
   if (!found) return null
   return (
-    <div className="scene-media reveal">
-      <video ref={ref} src={src} muted playsInline preload="auto" aria-hidden="true" />
+    <div className="scene-media">
+      <div className="reveal h-full w-full">
+        {near && <video ref={ref} src={src} muted playsInline preload="auto" aria-hidden="true" />}
+      </div>
     </div>
   )
 }
