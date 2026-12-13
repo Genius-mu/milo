@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState } from '@/lib/scrollState'
 import { PALETTE } from '@/lib/textures'
-import { damp, getAnchor, vis } from './helpers'
+import { damp, fade, getAnchor, vis } from './helpers'
 
 const MAX = 12
 
@@ -29,8 +29,8 @@ export default function ActivGo() {
       })).map((o) => ({ ...o, euler: new THREE.Euler(o.tiltX, 0, o.tiltZ) })),
     [],
   )
-  const vitaminMat = useMemo(() => new THREE.MeshStandardMaterial({ color: PALETTE.malt, emissive: '#c77c00', emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.2 }), [])
-  const mineralMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f4f1ea', emissive: '#ffffff', emissiveIntensity: 0.08, roughness: 0.2, metalness: 0.5 }), [])
+  const vitaminMat = useMemo(() => new THREE.MeshStandardMaterial({ transparent: true, color: PALETTE.malt, emissive: '#c77c00', emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.2 }), [])
+  const mineralMat = useMemo(() => new THREE.MeshStandardMaterial({ transparent: true, color: '#f4f1ea', emissive: '#ffffff', emissiveIntensity: 0.08, roughness: 0.2, metalness: 0.5 }), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
   // A soft radial glow (a flat disc with a hard edge looked cheap).
   const glow = useMemo(() => {
@@ -51,6 +51,7 @@ export default function ActivGo() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime
     const n = scrollState.orbCount

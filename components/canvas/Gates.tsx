@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState } from '@/lib/scrollState'
 import { PALETTE } from '@/lib/textures'
-import { damp, getAnchor, qualityTinX, vis } from './helpers'
+import { damp, fade, getAnchor, qualityTinX, vis } from './helpers'
 
 const GATE_X = [-1.25, 0, 1.25]
 const OFF = new THREE.Color('#1f5a3a')
@@ -23,6 +23,7 @@ export default function Gates() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime
     const tinX = qualityTinX(scrollState.sections.quality.pin)
@@ -41,7 +42,7 @@ export default function Gates() {
       const glow = glows.current[i]
       if (glow) {
         glow.scale.setScalar(1 + lit.current[i] * 0.15 + Math.sin(t * 3 + i) * 0.02 * lit.current[i])
-        ;(glow.material as THREE.MeshBasicMaterial).opacity = lit.current[i] * 0.25
+        ;(glow.material as THREE.MeshBasicMaterial).userData.opacity = lit.current[i] * 0.25
       }
     })
   })

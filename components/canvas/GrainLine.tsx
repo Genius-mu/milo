@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState, smooth } from '@/lib/scrollState'
 import { PALETTE, tinWrapLabel } from '@/lib/textures'
-import { damp, getAnchor, vis } from './helpers'
+import { damp, fade, getAnchor, vis } from './helpers'
 
 const GAP = 1.55
 /** The belt stays put (only its surface moves), so the line never runs into the copy. */
@@ -55,6 +55,7 @@ export default function GrainLine() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime
     const { pin, step } = scrollState.sections.grain

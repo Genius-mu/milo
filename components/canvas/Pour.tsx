@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState, smooth } from '@/lib/scrollState'
-import { damp, getAnchor, hash, tinMouth, vis } from './helpers'
+import { damp, fade, getAnchor, hash, tinMouth, vis } from './helpers'
 
 const GLASS_H = 1.3
 const MILK = new THREE.Color('#f7f1e6')
@@ -34,6 +34,7 @@ export default function Pour() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime
     const pin = scrollState.sections.pour.pin

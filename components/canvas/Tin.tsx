@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { TIN_SCENES, scrollState, smooth, type SectionId } from '@/lib/scrollState'
 import { tinLabel, PALETTE } from '@/lib/textures'
-import { damp, getAnchor, lerp, qualityTinX, tinMouth } from './helpers'
+import { damp, fade, getAnchor, lerp, qualityTinX, tinMouth } from './helpers'
 
 const R = 0.62
 const H = 1.6
@@ -94,7 +94,7 @@ export default function Tin() {
     const a = getAnchor(state)
 
     // Blend the poses of every scene the tin is in, weighted by visibility.
-    // `presence` shrinks the tin away before another scene's object takes the stage.
+    // `presence` fades the tin out before another scene's object (or video) fades in.
     let total = 0
     let presence = 0
     const target: Pose = { ...ZERO }
@@ -114,7 +114,7 @@ export default function Tin() {
       ;(Object.keys(target) as (keyof Pose)[]).forEach((k) => {
         if (k !== 's') target[k] /= total
       })
-      target.s = (target.s / total) * Math.min(1, total) * smooth(presence)
+      target.s = (target.s / total) * Math.min(1, total) * (0.8 + 0.2 * smooth(presence))
     } else {
       Object.assign(target, { ...c, s: 0 })
     }
@@ -122,9 +122,11 @@ export default function Tin() {
     const k = 6
     ;(Object.keys(target) as (keyof Pose)[]).forEach((key) => (c[key] = damp(c[key], target[key], key === 'explode' ? 5 : k, dt)))
 
+    const alpha = total > 0.001 ? smooth(presence) : 0
     const g = root.current
-    g.visible = c.s > 0.01
+    g.visible = c.s > 0.01 && alpha > 0.01
     if (!g.visible) return
+    fade(g, alpha)
     g.position.set(a.x + c.x * a.s, a.y + c.y * a.s, c.z)
     g.scale.setScalar(c.s * a.s)
     g.rotation.set(c.rx - scrollState.pointer.y * 0.08, scrollState.pointer.x * 0.25, c.rz)
@@ -159,7 +161,7 @@ export default function Tin() {
     })
 
     vintageMats.current.forEach((m) => {
-      m.opacity = c.vintage
+      m.userData.opacity = c.vintage
       m.visible = c.vintage > 0.01
     })
 

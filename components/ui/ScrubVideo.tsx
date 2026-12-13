@@ -1,19 +1,22 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { scrollState, type SectionId } from '@/lib/scrollState'
+import { scrollState, smooth, type SectionId } from '@/lib/scrollState'
 
 /**
  * Google Flow slot. Drop a clip at /public/media/<name>.mp4 and it replaces
  * the 3D for that scene, scrubbed by scroll. No file = the 3D version plays.
  * The video only starts downloading when its scene is close, so it never
- * slows down the first load. Encode with a keyframe on every frame so
+ * slows down the first load. Like the 3D, it fades in only after the previous
+ * scene has faded out, and fades out before the next one comes in.
+ * Encode with a keyframe on every frame so
  * scrubbing is smooth (see README).
  */
 export default function ScrubVideo({ id, src }: { id: SectionId; src: string }) {
   const [found, setFound] = useState(false)
   const [near, setNear] = useState(false)
   const ref = useRef<HTMLVideoElement>(null)
+  const wrap = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let alive = true
@@ -49,6 +52,7 @@ export default function ScrubVideo({ id, src }: { id: SectionId; src: string }) 
     let raf = 0
     let cur = 0
     const loop = () => {
+      if (wrap.current) wrap.current.style.opacity = smooth(scrollState.sections[id].v).toFixed(3)
       const v = ref.current
       if (v && v.duration) {
         const target = scrollState.sections[id].pin * (v.duration - 0.05)
@@ -63,7 +67,7 @@ export default function ScrubVideo({ id, src }: { id: SectionId; src: string }) 
 
   if (!found) return null
   return (
-    <div className="scene-media">
+    <div ref={wrap} className="scene-media" style={{ opacity: 0 }}>
       <div className="reveal h-full w-full">
         {near && <video ref={ref} src={src} muted playsInline preload="auto" aria-hidden="true" />}
       </div>

@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber'
 import { COUNTRIES } from '@/content/countries'
 import { scrollState, scrollToStep } from '@/lib/scrollState'
 import { PALETTE } from '@/lib/textures'
-import { damp, getAnchor, vis } from './helpers'
+import { damp, fade, getAnchor, vis } from './helpers'
 
 const R = 1.35
 const deg = THREE.MathUtils.degToRad
@@ -51,6 +51,7 @@ export default function Globe() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime
     const sel = Math.min(COUNTRIES.length - 1, scrollState.sections.world.step)
@@ -81,7 +82,7 @@ export default function Globe() {
     pulse.current.quaternion.copy(quat)
     const k = (t * 0.8) % 1
     pulse.current.scale.setScalar(0.1 + k * 0.35)
-    ;(pulse.current.material as THREE.MeshBasicMaterial).opacity = (1 - k) * 0.7
+    ;(pulse.current.material as THREE.MeshBasicMaterial).userData.opacity = (1 - k) * 0.7
   })
 
   return (

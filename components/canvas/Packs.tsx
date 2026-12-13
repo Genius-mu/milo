@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber'
 import type { PackShape } from '@/content/types'
 import { scrollState, scrollToStep } from '@/lib/scrollState'
 import { packLabel, PALETTE, tinWrapLabel } from '@/lib/textures'
-import { damp, getAnchor, vis } from './helpers'
+import { damp, fade, getAnchor, vis } from './helpers'
 
 const SIZES: Record<Exclude<PackShape, 'tin'>, [number, number, number]> = {
   sachet: [0.72, 0.95, 0.06],
@@ -85,6 +85,7 @@ export default function Packs() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime
     const { pin, step } = scrollState.sections.range

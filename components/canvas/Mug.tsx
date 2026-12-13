@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState } from '@/lib/scrollState'
 import { PALETTE } from '@/lib/textures'
-import { damp, getAnchor, hash, vis } from './helpers'
+import { damp, fade, getAnchor, hash, vis } from './helpers'
 
 /** Scene 11: hot mug → iced glass → crunchy top. */
 export default function Mug() {
@@ -40,6 +40,7 @@ export default function Mug() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime
     const step = scrollState.sections.yourway.step

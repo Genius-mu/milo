@@ -134,6 +134,11 @@ main [data-interactive] {
 .scene-copy {
   width: 100%;
   max-width: 34rem;
+  /* fades out as the scene leaves (ScrollEngine sets --out), so it never sits on the next scene's colours */
+  opacity: var(--out, 1);
+}
+.is-out .scene-copy :is(a, button) {
+  pointer-events: none;
 }
 @media (min-aspect-ratio: 85/100) {
   .scene-copy {

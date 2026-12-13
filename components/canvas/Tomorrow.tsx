@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState } from '@/lib/scrollState'
 import { PALETTE, strawTexture } from '@/lib/textures'
-import { getAnchor, vis } from './helpers'
+import { fade, getAnchor, vis } from './helpers'
 
 /** Scene 12: a cocoa pod, a paper straw and a recycling loop, floating. */
 export default function Tomorrow() {
@@ -42,6 +42,7 @@ export default function Tomorrow() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime * (scrollState.reducedMotion ? 0.2 : 1)
     g.position.set(a.x, a.y + (a.mobile ? 0.6 * a.s : 0) + (1 - w) * -0.6, 0)

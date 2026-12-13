@@ -46,17 +46,22 @@ export default function ScrollEngine() {
     let scrolled = false
     let raf = 0
 
-    // Neighbouring tin scenes form one run: the 3D only swaps objects at the edges of a run.
+    // Neighbouring tin scenes form one run: the tin glides between them, and the 3D only
+    // fades one object out and the next one in at the edges of a run. A scene that plays a
+    // video is its own run, so the tin fades out before the video fades in (and back).
     const tin = new Set<string>(TIN_SCENES)
-    const linked = (a: number, b: number) => tin.has(SECTION_IDS[a]) && tin.has(SECTION_IDS[b])
-    const runStart = SECTION_IDS.map((_, i) => {
-      while (i > 0 && linked(i, i - 1)) i--
-      return i
-    })
-    const runEnd = SECTION_IDS.map((_, i) => {
-      while (i < SECTION_IDS.length - 1 && linked(i, i + 1)) i++
-      return i
-    })
+    const last = SECTION_IDS.length - 1
+    const runStart: number[] = SECTION_IDS.map((_, i) => i)
+    const runEnd: number[] = SECTION_IDS.map((_, i) => i)
+    const linked = (a: number, b: number) => {
+      const A = SECTION_IDS[a]
+      const B = SECTION_IDS[b]
+      return tin.has(A) && tin.has(B) && !scrollState.videoOverride[A] && !scrollState.videoOverride[B]
+    }
+    const findRuns = () => {
+      for (let i = 0; i <= last; i++) runStart[i] = i > 0 && linked(i - 1, i) ? runStart[i - 1] : i
+      for (let i = last; i >= 0; i--) runEnd[i] = i < last && linked(i, i + 1) ? runEnd[i + 1] : i
+    }
 
     const onPointer = (e: PointerEvent) => {
       scrollState.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
@@ -71,6 +76,7 @@ export default function ScrollEngine() {
       let best = -1
       let bestW = 0
       const rects = els.map((el) => el?.getBoundingClientRect())
+      findRuns()
 
       els.forEach((el, idx) => {
         const r = rects[idx]
@@ -102,6 +108,12 @@ export default function ScrollEngine() {
 
         el.style.setProperty('--p', st.p.toFixed(4))
         el.style.setProperty('--pin', st.pin.toFixed(4))
+
+        // The copy fades out as its scene leaves, before the next scene takes the screen.
+        const out = smooth((r.bottom - centre) / (vh * 0.3))
+        el.style.setProperty('--out', out.toFixed(3))
+        const gone = out < 0.02
+        if (gone !== el.classList.contains('is-out')) el.classList.toggle('is-out', gone)
         if (r.top < vh * 0.82 && !el.classList.contains('is-in')) el.classList.add('is-in')
 
         if (st.w > bestW) {

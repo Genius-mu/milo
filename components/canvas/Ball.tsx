@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { scrollState } from '@/lib/scrollState'
 import { ballTexture, PALETTE } from '@/lib/textures'
-import { getAnchor, vis } from './helpers'
+import { fade, getAnchor, vis } from './helpers'
 
 /** Scene 9: a ball bouncing through, with energy streaks. */
 export default function Ball() {
@@ -20,6 +20,7 @@ export default function Ball() {
     const g = group.current
     g.visible = w > 0.01
     if (!g.visible) return
+    fade(g, w)
     const a = getAnchor(state)
     const t = state.clock.elapsedTime * (scrollState.reducedMotion ? 0.3 : 1)
     const p = scrollState.sections.champions.p
@@ -37,13 +38,13 @@ export default function Ball() {
 
     shadow.current.position.x = ball.current.position.x
     shadow.current.scale.setScalar(0.5 + (1 - bounce) * 0.5)
-    ;(shadow.current.material as THREE.MeshBasicMaterial).opacity = 0.15 + (1 - bounce) * 0.25
+    ;(shadow.current.material as THREE.MeshBasicMaterial).userData.opacity = 0.15 + (1 - bounce) * 0.25
 
     streaks.current.forEach((s, i) => {
       if (!s) return
       const k = (t * 0.9 + i * 0.33) % 1
       s.position.set(1.8 - k * 4, -0.2 + i * 0.45, -0.4)
-      ;(s.material as THREE.MeshBasicMaterial).opacity = Math.sin(k * Math.PI) * 0.7
+      ;(s.material as THREE.MeshBasicMaterial).userData.opacity = Math.sin(k * Math.PI) * 0.7
     })
   })
 

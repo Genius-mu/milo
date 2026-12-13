@@ -36,6 +36,31 @@ export function vis(id: SectionId) {
   return smooth(Math.min(s.w, s.v))
 }
 
+/**
+ * Fade everything under `root` to `alpha` (0 → 1).
+ * Each material remembers its own opacity the first time it is seen; a material whose
+ * opacity animates should set `material.userData.opacity` instead of `opacity`.
+ * Materials are switched to see-through once, before their first draw, so a fade never
+ * forces a shader rebuild in the middle of a scroll.
+ */
+export function fade(root: THREE.Object3D, alpha: number) {
+  root.traverse((o) => {
+    const mat = (o as THREE.Mesh).material
+    if (!mat) return
+    for (const m of Array.isArray(mat) ? mat : [mat]) {
+      const d = m.userData
+      if (d.opacity === undefined) {
+        d.opacity = m.opacity
+        if (!m.transparent) {
+          m.transparent = true
+          m.needsUpdate = true
+        }
+      }
+      m.opacity = d.opacity * alpha
+    }
+  })
+}
+
 /** Shared world position of the tin's mouth (used by the pour stream). */
 export const tinMouth = new THREE.Vector3(0, 10, 0)
 
