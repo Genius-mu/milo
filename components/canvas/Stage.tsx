@@ -12,7 +12,7 @@ import ActivGo from './ActivGo'
 import GrainLine from './GrainLine'
 import Gates from './Gates'
 import Globe from './Globe'
-import Ball from './Ball'
+import Hoop from './Hoop'
 import Packs from './Packs'
 import Mug from './Mug'
 import Tomorrow from './Tomorrow'
@@ -21,6 +21,7 @@ import Backdrop from './Backdrop'
 import Veil from './Veil'
 import InsideDrink from './InsideDrink'
 import HeroDust from './HeroDust'
+import BuildCup from './BuildCup'
 import PostFX from './PostFX'
 
 function hasWebGL() {
@@ -115,11 +116,12 @@ export default function Stage() {
           <GrainLine />
           <Gates />
           <Globe />
-          <Ball />
+          <Hoop />
           <Packs />
           <Mug />
           <Tomorrow />
           <InsideDrink />
+          <BuildCup />
         </Suspense>
 
         <Veil />

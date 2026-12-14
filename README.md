@@ -54,6 +54,12 @@ These three scenes are one continuous camera move instead of separate objects fa
 
 The canvas now paints its own background (`Backdrop.tsx`, which mirrors the CSS themes), so `PostFX.tsx` can add bloom, a vignette and film grain. Weak devices skip the post-processing and get fewer particles.
 
+## Globe, Champions and Build your Milo
+
+- **Globe (`Globe.tsx`):** gold dot continents (`content/landDots.ts`, generated from Natural Earth land data by `tools/gen-land.mjs`), a glowing atmosphere, and a beacon on each country. As you scroll, an arc flies from Sydney (1934) to each country in turn, and earlier arcs stay lit.
+- **Champions (`Hoop.tsx`):** a half court where scrolling shoots the ball through the net. The net ripples and sparks burst from the rim. Tap the ball to shoot again; the copy counts your swishes.
+- **Build your Milo (`sections/Build.tsx` + `BuildCup.tsx`):** choose hot or cold, 1 to 6 spoons and the amount of crunch, and the 3D cup changes to match. "Save my card" downloads a 1080 × 1350 PNG card (`lib/card.ts`) in the current language. On phones that support it, "Share" opens the share sheet.
+
 ## Edit the words and facts
 
 | What | Where |

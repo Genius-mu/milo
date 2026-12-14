@@ -15,6 +15,7 @@ import Champions from '@/components/sections/Champions'
 import Range from '@/components/sections/Range'
 import YourWay from '@/components/sections/YourWay'
 import Tomorrow from '@/components/sections/Tomorrow'
+import Build from '@/components/sections/Build'
 import Footer from '@/components/sections/Footer'
 
 export default function Page() {
@@ -36,6 +37,7 @@ export default function Page() {
         <Range />
         <YourWay />
         <Tomorrow />
+        <Build />
         <Footer />
       </main>
       <ScrollEngine />

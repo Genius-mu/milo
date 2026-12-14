@@ -20,6 +20,7 @@ export const SECTION_IDS = [
   'range',
   'yourway',
   'tomorrow',
+  'build',
   'footer',
 ] as const
 
@@ -72,6 +73,8 @@ export const scrollState = {
   lowPower: false,
   reducedMotion: false,
   lenis: null as Lenis | null,
+  /** Build your Milo: the visitor's choices (read by the 3D cup). */
+  build: { hot: true, spoons: 4, crunch: 1 },
 }
 
 /** Scroll smoothly to step `i` of a pinned section (used by pins, packs and mode buttons). */

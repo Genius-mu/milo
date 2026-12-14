@@ -31,10 +31,25 @@ export type Copy = {
   quality: { eyebrow: string; title: string; body: string; gates: string[]; fact: string; genuine: string }
   since: { eyebrow: string; title: string; items: { year: string; text: string }[] }
   world: { eyebrow: string; title: string; body: string; hint: string; drinks: string }
-  champions: { eyebrow: string; title: string; body: string; items: string[] }
+  champions: { eyebrow: string; title: string; body: string; items: string[]; tap: string; swishes: string }
   range: { eyebrow: string; title: string; body: string; packs: Pack[]; note: string }
   yourway: { eyebrow: string; title: string; body: string; modes: Step[] }
   tomorrow: { eyebrow: string; title: string; tiles: Step[] }
+  build: {
+    eyebrow: string
+    title: string
+    body: string
+    temp: string
+    hot: string
+    cold: string
+    spoons: string
+    crunch: string
+    crunchLevels: string[]
+    save: string
+    share: string
+    cardTitle: string
+    cardSpoons: string
+  }
   footer: {
     title: string
     body: string
