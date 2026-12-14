@@ -212,3 +212,186 @@ export function strawTexture() {
     }
   })
 }
+
+// ---------------------------------------------------------------------------
+// Sports pictograms (generic stick athletes, like stadium signage) for the tin.
+
+type Pose = { head: [number, number]; lines: [number, number][][]; ball?: [number, number, number] }
+
+const POSES: Record<'run' | 'jump' | 'kick', Pose> = {
+  run: {
+    head: [0.06, -0.8],
+    lines: [
+      [[0.02, -0.64], [-0.04, -0.16]],
+      [[0.0, -0.56], [0.24, -0.44], [0.36, -0.62]],
+      [[0.0, -0.56], [-0.22, -0.4], [-0.34, -0.22]],
+      [[-0.04, -0.16], [0.26, 0.08], [0.2, 0.46]],
+      [[-0.04, -0.16], [-0.2, 0.16], [-0.46, 0.3]],
+    ],
+  },
+  jump: {
+    head: [0.0, -0.78],
+    lines: [
+      [[0.0, -0.62], [0.02, -0.14]],
+      [[0.0, -0.56], [0.14, -0.82], [0.2, -1.04]],
+      [[0.0, -0.56], [-0.22, -0.46], [-0.3, -0.62]],
+      [[0.02, -0.14], [0.2, 0.12], [0.06, 0.4]],
+      [[0.02, -0.14], [-0.16, 0.14], [-0.1, 0.44]],
+    ],
+    ball: [0.24, -1.18, 0.13],
+  },
+  kick: {
+    head: [-0.06, -0.8],
+    lines: [
+      [[-0.04, -0.64], [0.0, -0.16]],
+      [[-0.02, -0.56], [-0.28, -0.5], [-0.42, -0.66]],
+      [[-0.02, -0.56], [0.22, -0.48], [0.36, -0.34]],
+      [[0.0, -0.16], [-0.06, 0.16], [-0.12, 0.46]],
+      [[0.0, -0.16], [0.3, -0.02], [0.52, -0.16]],
+    ],
+    ball: [0.66, -0.08, 0.12],
+  },
+}
+
+export function pictogram(ctx: CanvasRenderingContext2D, kind: keyof typeof POSES, x: number, y: number, size: number, color: string) {
+  const p = POSES[kind]
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(size, size)
+  ctx.strokeStyle = color
+  ctx.fillStyle = color
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 0.13
+  for (const line of p.lines) {
+    ctx.beginPath()
+    line.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)))
+    ctx.stroke()
+  }
+  ctx.beginPath()
+  ctx.arc(p.head[0], p.head[1], 0.13, 0, Math.PI * 2)
+  ctx.fill()
+  if (p.ball) {
+    ctx.beginPath()
+    ctx.arc(p.ball[0], p.ball[1], p.ball[2], 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+/**
+ * The tin's label, wrapping the whole can: wordmark on the front,
+ * three athletes on the back, energy streaks running around.
+ */
+export function tinFullLabel(variant: 'modern' | 'vintage' = 'modern') {
+  return canvasTexture(`tin-full-${variant}`, 2048, 860, (ctx, w, h) => {
+    const modern = variant === 'modern'
+    const g = ctx.createLinearGradient(0, 0, 0, h)
+    if (modern) {
+      g.addColorStop(0, '#0e8e47')
+      g.addColorStop(0.55, '#0a7139')
+      g.addColorStop(1, '#053c1e')
+    } else {
+      g.addColorStop(0, '#f3e6c8')
+      g.addColorStop(1, '#ddc79a')
+    }
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+
+    // speed streaks all the way round
+    ctx.save()
+    ctx.globalAlpha = modern ? 0.09 : 0.1
+    ctx.strokeStyle = modern ? '#ffffff' : '#7a4a2a'
+    ctx.lineCap = 'round'
+    for (let i = 0; i < 26; i++) {
+      const y = h * (0.08 + ((i * 37) % 100) / 115)
+      const x = ((i * 211) % w)
+      ctx.lineWidth = 4 + (i % 4) * 4
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + 180 + (i % 5) * 60, y - 26)
+      ctx.stroke()
+    }
+    ctx.restore()
+
+    // energy band (malt gold), a wave running round the can
+    ctx.fillStyle = modern ? PALETTE.malt : '#b5562d'
+    ctx.beginPath()
+    for (let x = 0; x <= w; x += 8) {
+      const y = h * 0.76 + Math.sin((x / w) * Math.PI * 4) * h * 0.05
+      if (x === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    for (let x = w; x >= 0; x -= 8) ctx.lineTo(x, h * 0.86 + Math.sin((x / w) * Math.PI * 4 + 0.6) * h * 0.04)
+    ctx.closePath()
+    ctx.fill()
+
+    // front: wordmark
+    const fx = w * 0.25
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = DISPLAY(330)
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 26
+    ctx.strokeStyle = modern ? '#053c1e' : '#5a3420'
+    ctx.strokeText('MILO', fx, h * 0.43)
+    ctx.fillStyle = modern ? '#ffffff' : '#fff7e6'
+    ctx.fillText('MILO', fx, h * 0.43)
+    ctx.font = BODY(42, 800)
+    ctx.fillStyle = modern ? PALETTE.malt : '#5a3420'
+    ctx.fillText(modern ? 'CHOCOLATE MALT DRINK' : 'THE FOOD DRINK · 1934', fx, h * 0.13)
+
+    // back: three athletes
+    const bx = w * 0.75
+    const col = modern ? 'rgba(255,255,255,0.92)' : '#5a3420'
+    pictogram(ctx, 'run', bx - 260, h * 0.52, 210, col)
+    pictogram(ctx, 'jump', bx, h * 0.56, 210, col)
+    pictogram(ctx, 'kick', bx + 240, h * 0.52, 210, col)
+    ctx.font = BODY(40, 800)
+    ctx.fillStyle = modern ? PALETTE.malt : '#5a3420'
+    ctx.fillText(modern ? 'ENERGY TO GO FURTHER' : 'BUILDS STRONG CHAMPIONS', bx, h * 0.13)
+
+    ctx.font = BODY(24, 700)
+    ctx.fillStyle = modern ? 'rgba(255,255,255,0.7)' : 'rgba(90,52,32,0.8)'
+    ctx.fillText('CONCEPT', fx, h * 0.95)
+  })
+}
+
+/** Brushed aluminium for the lid and base (circular brushing). */
+export function brushedMetal() {
+  return canvasTexture('brushed', 512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#b9bec2'
+    ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 900; i++) {
+      const r = ((i * 7919) % 1000) / 1000
+      const radius = r * w * 0.5
+      const shade = 150 + Math.floor(((i * 104729) % 100) * 0.9)
+      ctx.strokeStyle = `rgba(${shade},${shade + 4},${shade + 8},0.35)`
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      const start = ((i * 31) % 360) * (Math.PI / 180)
+      ctx.arc(w / 2, h / 2, radius, start, start + 0.6 + (i % 5) * 0.4)
+      ctx.stroke()
+    }
+  })
+}
+
+/** A small pill-shaped name tag (for the Activ-Go orbs). */
+export function tagTexture(text: string, accent: string) {
+  return canvasTexture(`tag-${text}-${accent}`, 384, 128, (ctx, w, h) => {
+    ctx.font = BODY(54, 800)
+    const tw = Math.min(w - 20, ctx.measureText(text).width + 70)
+    const x = (w - tw) / 2
+    ctx.fillStyle = 'rgba(20, 10, 4, 0.62)'
+    ctx.strokeStyle = accent
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    ctx.roundRect(x, 18, tw, h - 36, (h - 36) / 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#ffffff'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(text, w / 2, h / 2 + 2)
+  })
+}

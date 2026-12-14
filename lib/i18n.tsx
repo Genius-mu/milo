@@ -96,6 +96,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     scrollState.orbCount = copy.activgo.items.length
     scrollState.orbKinds = copy.activgo.items.map((item) => /^(B\d|vit)/i.test(item))
+    scrollState.orbLabels = copy.activgo.items
+    scrollState.coreLabel = copy.activgo.core
     scrollState.packShapes = copy.range.packs.map((p) => p.shape)
     scrollState.packNames = copy.range.packs.map((p) => p.name)
     window.dispatchEvent(new Event('milo:copy'))

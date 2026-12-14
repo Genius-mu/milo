@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
 import type { Object3D } from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { AdaptiveDpr, Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
@@ -15,6 +16,12 @@ import Ball from './Ball'
 import Packs from './Packs'
 import Mug from './Mug'
 import Tomorrow from './Tomorrow'
+import CameraRig from './CameraRig'
+import Backdrop from './Backdrop'
+import Veil from './Veil'
+import InsideDrink from './InsideDrink'
+import HeroDust from './HeroDust'
+import PostFX from './PostFX'
 
 function hasWebGL() {
   try {
@@ -51,6 +58,8 @@ export default function Stage() {
   // Stage only runs in the browser (StageLoader loads it with ssr: false), so these can be read up front.
   const [ok] = useState(hasWebGL)
   const [dpr, setDpr] = useState(() => (scrollState.lowPower ? 1 : 1.5))
+  // Bloom, vignette and grain are skipped on weak devices (and dropped if the frame rate falls).
+  const [lowFX, setLowFX] = useState(() => scrollState.lowPower)
 
   useEffect(() => {
     if (!ok) document.documentElement.classList.add('ready', 'no-webgl')
@@ -63,7 +72,7 @@ export default function Stage() {
       <Canvas
         dpr={[1, dpr]}
         camera={{ position: [0, 0, 8], fov: 35, near: 0.1, far: 60 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', toneMapping: THREE.NeutralToneMapping }}
         style={{ touchAction: 'pan-y' }}
         onCreated={({ gl, setEvents }) => {
           gl.domElement.style.touchAction = 'pan-y'
@@ -76,6 +85,7 @@ export default function Stage() {
           onDecline={() => {
             scrollState.lowPower = true
             setDpr(1)
+            setLowFX(true)
           }}
         />
         <AdaptiveDpr pixelated={false} />
@@ -94,7 +104,11 @@ export default function Stage() {
           <Lightformer intensity={0.6} position={[0, -4, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#0b7a3d" />
         </Environment>
 
+        <CameraRig />
+        <Backdrop />
+
         <Suspense fallback={null}>
+          <HeroDust />
           <Tin />
           <Pour />
           <ActivGo />
@@ -105,7 +119,11 @@ export default function Stage() {
           <Packs />
           <Mug />
           <Tomorrow />
+          <InsideDrink />
         </Suspense>
+
+        <Veil />
+        {!lowFX && <PostFX />}
       </Canvas>
     </div>
   )

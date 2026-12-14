@@ -21,7 +21,6 @@ export default function Page() {
   return (
     <I18nProvider>
       <Intro />
-      <div className="glow" aria-hidden="true" />
       <StageLoader />
       <Nav />
       <main id="content" tabIndex={-1}>

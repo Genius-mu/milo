@@ -23,11 +23,12 @@ export const es: Copy = {
     title: 'Todo gran día empieza aquí',
     body: 'Caliente o frío, con leche o agua. Prepáralo a tu manera.',
     steps: ['Añade MILO', 'Agrega leche o agua', 'Revuelve, o deja la capa crujiente'],
+    stir: 'Mueve el cursor o el dedo sobre la taza para removerlo',
   },
   inside: {
     eyebrow: 'Qué lleva',
     title: 'Tres cosas en el corazón',
-    body: 'Abre la lata y encontrarás los mismos tres héroes en todo el mundo.',
+    body: 'Sumérgete. Los mismos tres héroes, en cada taza del mundo.',
     layers: [
       { title: 'Malta', text: 'El corazón tostado de cada taza.' },
       { title: 'Leche', text: 'La parte cremosa.' },

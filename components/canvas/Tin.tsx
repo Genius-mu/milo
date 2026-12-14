@@ -4,15 +4,16 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { TIN_SCENES, scrollState, smooth, type SectionId } from '@/lib/scrollState'
-import { tinLabel, PALETTE } from '@/lib/textures'
+import { brushedMetal, tinFullLabel, PALETTE } from '@/lib/textures'
 import { damp, fade, getAnchor, lerp, qualityTinX, tinMouth } from './helpers'
 
 const R = 0.62
 const H = 1.6
+const LABEL_H = 1.24
 
-type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz: number; s: number; explode: number; vintage: number }
+type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz: number; s: number; vintage: number }
 
-const ZERO: Pose = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 0, explode: 0, vintage: 0 }
+const ZERO: Pose = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 0, vintage: 0 }
 
 /** The tin's target pose in each scene it appears in. */
 function poseFor(id: SectionId, t: number, mobile: boolean): Pose | null {
@@ -21,11 +22,12 @@ function poseFor(id: SectionId, t: number, mobile: boolean): Pose | null {
     case 'hero':
       return { ...ZERO, rx: 0.12, rz: -0.1, s: 1.2 }
     case 'pour': {
-      const tilt = smooth((s.pin - 0.05) / 0.25)
-      return { ...ZERO, x: 0.35, y: lerp(0.2, 1.25, tilt), rz: lerp(-0.1, 2.25, tilt), rx: 0.1, s: 0.78 }
+      // With a Flow clip the real footage pours; otherwise the 3D tin pours, then lifts away for the stir.
+      if (scrollState.videoFound.pour) return null
+      const tilt = smooth((s.pin - 0.05) / 0.2)
+      const away = smooth((s.pin - 0.4) / 0.1)
+      return { ...ZERO, x: 0.35, y: lerp(0.2, 1.25, tilt) + away * 1.5, rz: lerp(-0.1, 2.25, tilt), rx: 0.1, s: 0.78 * (1 - away) }
     }
-    case 'inside':
-      return { ...ZERO, rx: 0.18, s: 1.05, explode: smooth((s.pin - 0.08) / 0.45) }
     case 'quality':
       return { ...ZERO, x: qualityTinX(s.pin), y: -0.05, rz: Math.sin(t * 2) * 0.04, s: 0.62 }
     case 'since':
@@ -37,33 +39,46 @@ function poseFor(id: SectionId, t: number, mobile: boolean): Pose | null {
   }
 }
 
+/** A real can silhouette: rolled beads near the top and bottom, a waist where the label sits. */
+function bodyProfile() {
+  const pts: [number, number][] = [
+    [R * 0.97, -H / 2],
+    [R * 1.0, -H / 2 + 0.03],
+    [R * 1.02, -H / 2 + 0.07],
+    [R * 1.0, -H / 2 + 0.1],
+    [R * 0.985, -H / 2 + 0.13],
+    [R * 1.0, -H / 2 + 0.16],
+    [R * 1.0, H / 2 - 0.16],
+    [R * 0.985, H / 2 - 0.13],
+    [R * 1.0, H / 2 - 0.1],
+    [R * 1.02, H / 2 - 0.07],
+    [R * 1.0, H / 2 - 0.03],
+    [R * 0.97, H / 2],
+  ]
+  return new THREE.LatheGeometry(
+    pts.map(([x, y]) => new THREE.Vector2(x, y)),
+    96,
+  )
+}
+
 export default function Tin() {
   const root = useRef<THREE.Group>(null!)
   const spinner = useRef<THREE.Group>(null!)
-  const shellA = useRef<THREE.Group>(null!)
-  const shellB = useRef<THREE.Group>(null!)
-  const lid = useRef<THREE.Group>(null!)
-  const base = useRef<THREE.Mesh>(null!)
-  const layers = useRef<THREE.Group>(null!)
   const mouth = useRef<THREE.Object3D>(null!)
-  const vintageMats = useRef<THREE.MeshStandardMaterial[]>([])
+  const vintageMat = useRef<THREE.MeshPhysicalMaterial>(null!)
 
   const cur = useRef<Pose>({ ...ZERO })
-  const spin = useRef({ angle: 0, vel: 0.35, dragging: false, lastX: 0 })
+  // starts with the wordmark facing the camera (the label's front sits a quarter turn round)
+  const spin = useRef({ angle: -Math.PI / 2, vel: 0.35, dragging: false, lastX: 0 })
 
-  const { modernTex, vintageTex, halfGeo, metal, inner, layerMats } = useMemo(() => {
-    const halfGeo = new THREE.CylinderGeometry(R, R, H, 48, 1, true, 0, Math.PI)
+  const { modernTex, vintageTex, body, metal, lidMetal } = useMemo(() => {
+    const brushed = brushedMetal()
     return {
-      modernTex: tinLabel('modern'),
-      vintageTex: tinLabel('vintage'),
-      halfGeo,
-      metal: new THREE.MeshStandardMaterial({ color: '#d9dde0', metalness: 1, roughness: 0.28 }),
-      inner: new THREE.MeshStandardMaterial({ color: '#bfc4c8', metalness: 0.9, roughness: 0.4, side: THREE.BackSide }),
-      layerMats: [
-        new THREE.MeshStandardMaterial({ color: PALETTE.malt, roughness: 0.75 }),
-        new THREE.MeshStandardMaterial({ color: PALETTE.milk, roughness: 0.6 }),
-        new THREE.MeshStandardMaterial({ color: '#5b351f', roughness: 0.8 }),
-      ],
+      modernTex: tinFullLabel('modern'),
+      vintageTex: tinFullLabel('vintage'),
+      body: bodyProfile(),
+      metal: new THREE.MeshStandardMaterial({ color: '#dfe3e6', metalness: 1, roughness: 0.26 }),
+      lidMetal: new THREE.MeshStandardMaterial({ color: '#e8ebee', metalness: 1, roughness: 0.32, map: brushed, roughnessMap: brushed }),
     }
   }, [])
 
@@ -103,9 +118,9 @@ export default function Tin() {
       const st = scrollState.sections[id]
       const w = smooth(st.w)
       if (w < 0.001) continue
-      presence = Math.max(presence, st.v)
       const p = poseFor(id, t, a.mobile)
       if (!p) continue
+      presence = Math.max(presence, st.v)
       total += w
       ;(Object.keys(target) as (keyof Pose)[]).forEach((k) => (target[k] += p[k] * w))
     }
@@ -119,106 +134,69 @@ export default function Tin() {
       Object.assign(target, { ...c, s: 0 })
     }
 
-    const k = 6
-    ;(Object.keys(target) as (keyof Pose)[]).forEach((key) => (c[key] = damp(c[key], target[key], key === 'explode' ? 5 : k, dt)))
+    ;(Object.keys(target) as (keyof Pose)[]).forEach((key) => (c[key] = damp(c[key], target[key], 6, dt)))
 
     const alpha = total > 0.001 ? smooth(presence) : 0
     const g = root.current
     g.visible = c.s > 0.01 && alpha > 0.01
     if (!g.visible) return
+    vintageMat.current.userData.opacity = c.vintage
+    vintageMat.current.visible = c.vintage > 0.01
     fade(g, alpha)
     g.position.set(a.x + c.x * a.s, a.y + c.y * a.s, c.z)
     g.scale.setScalar(c.s * a.s)
     g.rotation.set(c.rx - scrollState.pointer.y * 0.08, scrollState.pointer.x * 0.25, c.rz)
 
-    // Idle spin + drag (hero), slow showcase spin elsewhere.
     const sp = spin.current
-    const e = c.explode
-    if (e > 0.03) {
-      // Settle the spin so the halves split left/right, facing the camera.
-      const settled = Math.round(sp.angle / (Math.PI * 2)) * Math.PI * 2
-      sp.angle = damp(sp.angle, settled, 4, dt)
-      sp.vel = 0
-    } else if (!sp.dragging) {
+    if (!sp.dragging) {
       sp.vel = damp(sp.vel, scrollState.reducedMotion ? 0 : 0.35, 2, dt)
       sp.angle += sp.vel * dt
     }
     spinner.current.rotation.y = sp.angle
 
-    // Exploded view: the two half-shells slide apart and turn their labels to the camera.
-    shellA.current.position.x = e * 1.05
-    shellB.current.position.x = -e * 1.05
-    shellA.current.rotation.y = -e * 0.9
-    shellB.current.rotation.y = Math.PI + e * 0.9
-    lid.current.position.y = H / 2 + e * 1.15
-    lid.current.rotation.z = e * 0.35
-    base.current.position.y = -H / 2 - e * 0.55
-    layers.current.visible = e > 0.02
-    layers.current.children.forEach((child, i) => {
-      child.position.y = (1 - i) * 0.62 * e
-      child.scale.setScalar(Math.max(0.001, e))
-      child.rotation.y = t * 0.4 * (i % 2 ? 1 : -1)
-    })
-
-    vintageMats.current.forEach((m) => {
-      m.userData.opacity = c.vintage
-      m.visible = c.vintage > 0.01
-    })
-
     mouth.current.getWorldPosition(tinMouth)
   })
-
-  const shell = (side: 'a' | 'b') => (
-    <group ref={side === 'a' ? shellA : shellB} rotation={[0, side === 'a' ? 0 : Math.PI, 0]}>
-      <mesh geometry={halfGeo}>
-        <meshStandardMaterial map={modernTex} roughness={0.35} metalness={0.15} />
-      </mesh>
-      <mesh geometry={halfGeo} scale={1.002}>
-        <meshStandardMaterial
-          ref={(m) => {
-            if (m && !vintageMats.current.includes(m)) vintageMats.current.push(m)
-          }}
-          map={vintageTex}
-          roughness={0.5}
-          transparent
-          opacity={0}
-        />
-      </mesh>
-      <mesh geometry={halfGeo} material={inner} scale={0.995} />
-      {/* rolled rims */}
-      <mesh position={[0, H / 2 - 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={metal}>
-        <torusGeometry args={[R, 0.03, 10, 48, Math.PI]} />
-      </mesh>
-      <mesh position={[0, -H / 2 + 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} material={metal}>
-        <torusGeometry args={[R, 0.03, 10, 48, Math.PI]} />
-      </mesh>
-    </group>
-  )
 
   return (
     <group ref={root} onPointerDown={onDown}>
       <group ref={spinner}>
-        {shell('a')}
-        {shell('b')}
-        <group ref={lid}>
-          <mesh material={metal} position={[0, 0.05, 0]}>
-            <cylinderGeometry args={[R * 1.04, R * 1.04, 0.12, 48]} />
-          </mesh>
-          <mesh position={[0, 0.115, 0]}>
-            <cylinderGeometry args={[R * 0.8, R * 0.8, 0.01, 48]} />
-            <meshStandardMaterial color={PALETTE.green} metalness={0.4} roughness={0.3} />
-          </mesh>
-          <object3D ref={mouth} position={[0, 0.1, 0]} />
-        </group>
-        <mesh ref={base} material={metal}>
-          <cylinderGeometry args={[R * 1.01, R * 1.01, 0.06, 48]} />
+        {/* metal can body with beads */}
+        <mesh geometry={body} material={metal} />
+        {/* printed label, with a lacquer sheen */}
+        <mesh>
+          <cylinderGeometry args={[R * 1.004, R * 1.004, LABEL_H, 96, 1, true]} />
+          <meshPhysicalMaterial map={modernTex} roughness={0.42} metalness={0.25} clearcoat={1} clearcoatRoughness={0.12} />
         </mesh>
-        <group ref={layers}>
-          {layerMats.map((m, i) => (
-            <mesh key={i} material={m}>
-              <cylinderGeometry args={[R * 0.9, R * 0.9, 0.36, 40]} />
-            </mesh>
-          ))}
+        <mesh>
+          <cylinderGeometry args={[R * 1.008, R * 1.008, LABEL_H, 96, 1, true]} />
+          <meshPhysicalMaterial ref={vintageMat} map={vintageTex} roughness={0.6} clearcoat={0.4} transparent opacity={0} />
+        </mesh>
+        {/* rolled top and bottom rims */}
+        <mesh position={[0, H / 2, 0]} rotation={[Math.PI / 2, 0, 0]} material={metal}>
+          <torusGeometry args={[R * 0.97, 0.03, 14, 96]} />
+        </mesh>
+        <mesh position={[0, -H / 2, 0]} rotation={[Math.PI / 2, 0, 0]} material={metal}>
+          <torusGeometry args={[R * 0.97, 0.03, 14, 96]} />
+        </mesh>
+        <mesh position={[0, -H / 2 + 0.01, 0]} rotation={[Math.PI / 2, 0, 0]} material={lidMetal}>
+          <circleGeometry args={[R * 0.96, 64]} />
+        </mesh>
+        {/* lid: brushed disc, raised centre, and a lip to prise it open */}
+        <group position={[0, H / 2 + 0.03, 0]}>
+          <mesh material={lidMetal}>
+            <cylinderGeometry args={[R * 1.035, R * 1.035, 0.09, 96]} />
+          </mesh>
+          <mesh position={[0, 0.05, 0]} material={lidMetal}>
+            <cylinderGeometry args={[R * 0.82, R * 0.9, 0.025, 96]} />
+          </mesh>
+          <mesh position={[0, -0.03, 0]} rotation={[Math.PI / 2, 0, 0]} material={metal}>
+            <torusGeometry args={[R * 1.04, 0.022, 10, 96]} />
+          </mesh>
+          <mesh position={[0, 0.066, 0]}>
+            <cylinderGeometry args={[R * 0.5, R * 0.5, 0.006, 64]} />
+            <meshStandardMaterial color={PALETTE.green} metalness={0.5} roughness={0.3} />
+          </mesh>
+          <object3D ref={mouth} position={[0, 0.06, 0]} />
         </group>
       </group>
     </group>

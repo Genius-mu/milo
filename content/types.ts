@@ -24,7 +24,7 @@ export type Copy = {
   }
   intro: { loading: string }
   hero: { eyebrow: string; title: string; sub: string; fact: string; scroll: string; drag: string }
-  pour: { eyebrow: string; title: string; body: string; steps: string[] }
+  pour: { eyebrow: string; title: string; body: string; steps: string[]; stir: string }
   inside: { eyebrow: string; title: string; body: string; layers: Step[] }
   activgo: { eyebrow: string; title: string; body: string; core: string; items: string[]; note: string }
   grain: { eyebrow: string; title: string; body: string; steps: Step[] }

@@ -29,7 +29,7 @@ export type SectionId = (typeof SECTION_IDS)[number]
  * Scenes that share the tin. Neighbouring tin scenes hand the tin over to each
  * other; every other change of scene swaps one object out before the next comes in.
  */
-export const TIN_SCENES: SectionId[] = ['hero', 'pour', 'inside', 'quality', 'since', 'footer']
+export const TIN_SCENES: SectionId[] = ['hero', 'pour', 'quality', 'since', 'footer']
 
 export type SectionState = {
   /** 0 → 1 while the section crosses the screen (0.5 = centred). */
@@ -53,8 +53,14 @@ export const scrollState = {
   /** 0 → 1 over the whole page. */
   progress: 0,
   sections: Object.fromEntries(SECTION_IDS.map((id) => [id, blank()])) as Record<SectionId, SectionState>,
-  /** Sections where a Flow video replaced the 3D. */
+  /** Sections where a Flow video is covering the 3D right now. */
   videoOverride: {} as Partial<Record<SectionId, boolean>>,
+  /** Sections that have a Flow video at all (even when it is not on screen). */
+  videoFound: {} as Partial<Record<SectionId, boolean>>,
+  /** Orb labels for the Activ-Go atom (vitamin and mineral names, in the current language). */
+  orbLabels: [] as string[],
+  /** Name on the atom's nucleus (PROTOMALT globally, ACTIV-GO in Nigeria). */
+  coreLabel: 'PROTOMALT',
   /** Mouse, -1 → 1. */
   pointer: { x: 0, y: 0 },
   market: 'global' as Market,

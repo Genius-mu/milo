@@ -17,7 +17,10 @@ export const hash = (n: number) => {
  * Phone (portrait): the top half (text sits at the bottom).
  */
 export function getAnchor(state: RootState) {
-  const vp = state.viewport.getCurrentViewport(state.camera, [0, 0, 0])
+  // Measured for the resting camera (8 units back), so it stays put while the camera moves.
+  const fov = (state.camera as THREE.PerspectiveCamera).fov ?? 35
+  const height = 2 * 8 * Math.tan(THREE.MathUtils.degToRad(fov / 2))
+  const vp = { width: height * (state.size.width / Math.max(1, state.size.height)), height }
   const aspect = vp.width / vp.height
   const mobile = aspect < 0.85
   if (mobile) {

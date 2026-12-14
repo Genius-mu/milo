@@ -9,7 +9,7 @@ export default function Inside() {
   const { copy } = useI18n()
   const c = copy.inside
   return (
-    <Scene id="inside" theme="green" pin={240} steps={c.layers.length}>
+    <Scene id="inside" theme="cocoa" pin={240} steps={c.layers.length}>
       <Heading id="inside" eyebrow={c.eyebrow} title={c.title} />
       <p className="lede reveal mt-5" style={d(2)}>
         {c.body}

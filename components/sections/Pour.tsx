@@ -8,7 +8,7 @@ export default function Pour() {
   const { copy } = useI18n()
   const c = copy.pour
   return (
-    <Scene id="pour" theme="cream" pin={230} steps={c.steps.length} media={<ScrubVideo id="pour" src="/media/pour.mp4" />}>
+    <Scene id="pour" theme="cream" pin={320} steps={c.steps.length} media={<ScrubVideo id="pour" src="/media/pour.mp4" end={0.42} />}>
       <Heading id="pour" eyebrow={c.eyebrow} title={c.title} />
       <p className="lede reveal mt-5" style={d(2)}>
         {c.body}
@@ -23,6 +23,11 @@ export default function Pour() {
           </li>
         ))}
       </ol>
+      {/* appears while the camera is over the glass (ScrollEngine sets --pin) */}
+      <p className="stir-hint chip mt-7 !border-[var(--accent)] text-sm" aria-hidden="true">
+        <span className="stir-icon" />
+        {c.stir}
+      </p>
     </Scene>
   )
 }

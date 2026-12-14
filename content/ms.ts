@@ -23,11 +23,12 @@ export const ms: Copy = {
     title: 'Setiap hari hebat bermula di sini',
     body: 'Panas atau sejuk, dengan susu atau air. Bancuh ikut cara anda.',
     steps: ['Masukkan MILO', 'Tambah susu atau air', 'Kacau, atau biar lapisan rangup'],
+    stir: 'Gerakkan kursor atau jari di atas cawan untuk mengacau',
   },
   inside: {
     eyebrow: 'Apa di dalamnya',
     title: 'Tiga perkara di hati',
-    body: 'Buka tin dan anda jumpa tiga wira yang sama, di seluruh dunia.',
+    body: 'Selami. Tiga wira yang sama, dalam setiap cawan di dunia.',
     layers: [
       { title: 'Malt', text: 'Hati yang kaya dalam setiap cawan.' },
       { title: 'Susu', text: 'Bahagian yang berkrim.' },

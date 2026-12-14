@@ -36,6 +36,24 @@ No 3D model files: every object is built in code and every label is drawn on a c
 - `components/sections/*` holds the 13 scenes of text. Pinned scenes stay on screen while their animation plays (`pin={240}` = 240vh tall).
 - Step lists light up through CSS (`.step`, `.swap`, `--on`, `--done`), with no React state.
 
+## The dive (The Pour → What's inside → Activ-Go)
+
+These three scenes are one continuous camera move instead of separate objects fading in and out:
+
+1. **The Pour, 0–42%.** The Flow clip pours the powder. Without the clip, the 3D tin pours.
+2. **The Pour, 42–80%.** The camera rises over the glass and you stir. The drink is a small fluid simulation on the GPU (`components/canvas/useStirSim.ts`). The cursor or a finger is the spoon, and an automatic spoon circles until someone takes over.
+3. **The Pour, 80–100%.** The camera dives into the surface while a liquid "veil" (`Veil.tsx`) covers the screen.
+4. **What's inside.** You're inside the drink (`InsideDrink.tsx`): GPU clouds of malt granules, milk droplets and cocoa flakes. The ingredient the copy is on glows forward.
+5. **Activ-Go.** The atom (`ActivGo.tsx`) assembles in the drink:
+   - the nucleus is PROTOMALT (ACTIV-GO on the Nigeria skin)
+   - each vitamin and mineral is an electron with a trail and a name tag
+   - scrolling walks through them one by one, and a beam ties the active one to the nucleus
+   - at the end it collapses in a flash and the veil brings you back up
+
+`lib/immersion.ts` holds the timings, and `CameraRig.tsx` moves the one camera.
+
+The canvas now paints its own background (`Backdrop.tsx`, which mirrors the CSS themes), so `PostFX.tsx` can add bloom, a vignette and film grain. Weak devices skip the post-processing and get fewer particles.
+
 ## Edit the words and facts
 
 | What | Where |

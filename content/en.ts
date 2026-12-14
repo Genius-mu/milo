@@ -25,11 +25,12 @@ export const en: Copy = {
     title: 'Every great day starts here',
     body: 'Hot or cold, with milk or water. Mix it your way.',
     steps: ['Spoon in MILO', 'Add milk or water', 'Stir, or keep the crunchy top'],
+    stir: 'Move your cursor or finger over the cup to stir',
   },
   inside: {
     eyebrow: 'What’s inside',
     title: 'Three things at the heart',
-    body: 'Open the tin and you find the same three heroes, everywhere in the world.',
+    body: 'Dive in. The same three heroes, in every cup in the world.',
     layers: [
       { title: 'Malt', text: 'The rich, toasty heart of every cup.' },
       { title: 'Milk', text: 'The creamy part.' },
