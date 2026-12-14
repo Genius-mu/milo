@@ -21,6 +21,7 @@ export type Copy = {
     global: string
     nigeria: string
     skip: string
+    sound: string
   }
   intro: { loading: string }
   hero: { eyebrow: string; title: string; sub: string; fact: string; scroll: string; drag: string }

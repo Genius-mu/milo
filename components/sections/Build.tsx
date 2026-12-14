@@ -6,6 +6,8 @@ import { scrollState } from '@/lib/scrollState'
 import { canvasToFile, drawCard } from '@/lib/card'
 import Scene, { Heading, d } from '@/components/ui/Scene'
 
+const say = (kind: string) => window.dispatchEvent(new CustomEvent('milo:build', { detail: kind }))
+
 const pill = (on: boolean) =>
   `rounded-full px-4 py-2 text-sm font-bold transition ${on ? 'bg-[var(--accent)] text-[var(--bg)]' : 'border border-[var(--line)] bg-[var(--chip)] text-[var(--fg)] hover:border-[var(--accent)]'}`
 
@@ -81,10 +83,16 @@ export default function Build() {
         <fieldset>
           <legend className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted)]">{c.temp}</legend>
           <div className="flex gap-2">
-            <button className={pill(hot)} aria-pressed={hot} onClick={() => setHot(true)}>
+            <button className={pill(hot)} aria-pressed={hot} onClick={() => {
+                setHot(true)
+                say('hot')
+              }}>
               ☕ {c.hot}
             </button>
-            <button className={pill(!hot)} aria-pressed={!hot} onClick={() => setHot(false)}>
+            <button className={pill(!hot)} aria-pressed={!hot} onClick={() => {
+                setHot(false)
+                say('ice')
+              }}>
               🧊 {c.cold}
             </button>
           </div>
@@ -95,7 +103,10 @@ export default function Build() {
             {c.spoons}: <span className="text-[var(--accent)] tabular-nums">{spoons}</span>
           </legend>
           <div className="flex items-center gap-2">
-            <button className={pill(false)} aria-label="−1" onClick={() => setSpoons((n) => Math.max(1, n - 1))}>
+            <button className={pill(false)} aria-label="−1" onClick={() => {
+                setSpoons((n) => Math.max(1, n - 1))
+                say('spoon')
+              }}>
               −
             </button>
             <div className="flex gap-1.5" aria-hidden="true">
@@ -103,7 +114,10 @@ export default function Build() {
                 <span key={n} className={`h-3 w-3 rounded-full transition ${n <= spoons ? 'bg-[var(--accent)]' : 'bg-[var(--line)]'}`} />
               ))}
             </div>
-            <button className={pill(false)} aria-label="+1" onClick={() => setSpoons((n) => Math.min(6, n + 1))}>
+            <button className={pill(false)} aria-label="+1" onClick={() => {
+                setSpoons((n) => Math.min(6, n + 1))
+                say('spoon')
+              }}>
               +
             </button>
           </div>
@@ -113,7 +127,10 @@ export default function Build() {
           <legend className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted)]">{c.crunch}</legend>
           <div className="flex gap-2">
             {c.crunchLevels.map((label, i) => (
-              <button key={label} className={pill(crunch === i)} aria-pressed={crunch === i} onClick={() => setCrunch(i)}>
+              <button key={label} className={pill(crunch === i)} aria-pressed={crunch === i} onClick={() => {
+                  setCrunch(i)
+                  if (i > 0) say('crunch')
+                }}>
                 {label}
               </button>
             ))}

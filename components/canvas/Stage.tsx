@@ -22,6 +22,7 @@ import Veil from './Veil'
 import InsideDrink from './InsideDrink'
 import HeroDust from './HeroDust'
 import BuildCup from './BuildCup'
+import HeroType from './HeroType'
 import PostFX from './PostFX'
 
 function hasWebGL() {
@@ -109,6 +110,7 @@ export default function Stage() {
         <Backdrop />
 
         <Suspense fallback={null}>
+          <HeroType />
           <HeroDust />
           <Tin />
           <Pour />

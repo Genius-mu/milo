@@ -1,5 +1,7 @@
 import { I18nProvider } from '@/lib/i18n'
 import ScrollEngine from '@/components/ScrollEngine'
+import SoundDirector from '@/components/SoundDirector'
+import SpoonCursor from '@/components/ui/SpoonCursor'
 import StageLoader from '@/components/StageLoader'
 import Intro from '@/components/ui/Intro'
 import Nav from '@/components/ui/Nav'
@@ -41,6 +43,8 @@ export default function Page() {
         <Footer />
       </main>
       <ScrollEngine />
+      <SoundDirector />
+      <SpoonCursor />
     </I18nProvider>
   )
 }

@@ -69,6 +69,8 @@ export default function ScrollEngine() {
     }
     window.addEventListener('pointermove', onPointer, { passive: true })
 
+    let skew = 0
+    let lastSkew = 0
     const tick = (time: number) => {
       lenis?.raf(time)
       const vh = window.innerHeight
@@ -140,6 +142,13 @@ export default function ScrollEngine() {
       const max = document.documentElement.scrollHeight - vh
       scrollState.progress = max > 0 ? clamp01(window.scrollY / max) : 0
       document.documentElement.style.setProperty('--page-p', scrollState.progress.toFixed(4))
+      // lean the copy a little with the scroll speed
+      const v = Math.max(-3, Math.min(3, (lenis?.velocity ?? 0) * 0.06))
+      skew += (v - skew) * 0.15
+      if (Math.abs(skew - lastSkew) > 0.01) {
+        document.documentElement.style.setProperty('--vel', skew.toFixed(3))
+        lastSkew = skew
+      }
 
       raf = requestAnimationFrame(tick)
     }

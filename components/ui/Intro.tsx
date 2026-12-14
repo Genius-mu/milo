@@ -14,13 +14,9 @@ export default function Intro() {
   return (
     <div className="intro" aria-hidden="true">
       <div className="text-center">
-        <div className="font-display text-[clamp(4rem,14vw,9rem)] leading-none">MILO</div>
-        <div className="mx-auto mt-5 h-[3px] w-40 overflow-hidden rounded-full bg-white/20">
-          <div className="h-full w-1/2 rounded-full bg-[#f2b632] motion-safe:animate-[intro_1.1s_ease-in-out_infinite]" />
-        </div>
+        <div className="intro-word font-display text-[clamp(5rem,18vw,12rem)] leading-none">MILO</div>
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.25em] text-white/70">{copy.intro.loading}</p>
       </div>
-      <style>{`@keyframes intro{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}`}</style>
     </div>
   )
 }

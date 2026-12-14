@@ -1,6 +1,8 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { LANGS, type Market } from '@/content/types'
+import { isSoundOn, onSoundChange, setSound } from '@/lib/sound'
 import { useI18n } from '@/lib/i18n'
 import { scrollState } from '@/lib/scrollState'
 
@@ -42,6 +44,7 @@ export default function Nav() {
         </a>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <SoundToggle label={copy.nav.sound} />
           <div className="flex rounded-full border border-[var(--line)] bg-[var(--chip)] p-1 backdrop-blur" role="group" aria-label={copy.nav.market}>
             {markets.map((m) => (
               <button
@@ -70,5 +73,31 @@ export default function Nav() {
         </div>
       </nav>
     </header>
+  )
+}
+
+/** Speaker button: sound (and phone haptics) off by default. The bars dance while it's on. */
+function SoundToggle({ label }: { label: string }) {
+  const [on, setOn] = useState(false)
+  useEffect(() => onSoundChange(setOn), [])
+  return (
+    <button
+      onClick={() => setSound(!isSoundOn())}
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      className={`grid h-[34px] w-[34px] place-items-center rounded-full border border-[var(--line)] backdrop-blur transition ${on ? 'bg-[var(--accent)] text-[var(--bg)]' : 'bg-[var(--chip)] text-[var(--muted)] hover:text-[var(--fg)]'}`}
+    >
+      <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className={`w-[3px] rounded-full bg-current ${on ? 'motion-safe:animate-[eq_0.9s_ease-in-out_infinite]' : ''}`}
+            style={{ height: on ? `${[60, 100, 45, 80][i]}%` : '30%', animationDelay: `${i * 0.12}s` }}
+          />
+        ))}
+      </span>
+      <style>{`@keyframes eq{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}`}</style>
+    </button>
   )
 }

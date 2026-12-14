@@ -60,6 +60,24 @@ The canvas now paints its own background (`Backdrop.tsx`, which mirrors the CSS 
 - **Champions (`Hoop.tsx`):** a half court where scrolling shoots the ball through the net. The net ripples and sparks burst from the rim. Tap the ball to shoot again; the copy counts your swishes.
 - **Build your Milo (`sections/Build.tsx` + `BuildCup.tsx`):** choose hot or cold, 1 to 6 spoons and the amount of crunch, and the 3D cup changes to match. "Save my card" downloads a 1080 × 1350 PNG card (`lib/card.ts`) in the current language. On phones that support it, "Share" opens the share sheet.
 
+## Art direction, sound and details
+
+- **Hero:** a giant ghosted MILO word (`HeroType.tsx`, 3D text in Anton from `public/fonts/anton.woff`) stands behind the tin and drifts away as you scroll.
+- **Powder headlines:** add `powder` to a `<Heading>` and the headline starts as an outline that fills with malt powder as its pinned scene plays. Used on "From the grain up" and "Since 1934".
+- **Since 1934:** halftone dots and a warm paper tint over the scene (`.vintage-print`), plus a "Sydney · 1934" stamp, to match the vintage tin.
+- **Scroll lean:** scrolling fast leans the copy slightly (`--vel`, set by ScrollEngine from the Lenis velocity). It's off with "reduce motion".
+- **Spoon cursor (`ui/SpoonCursor.tsx`):** replaces the arrow on mouse and trackpad. It grows over clickable things and dips into a stirring angle over the glass. Touch screens keep their normal behaviour.
+- **Loader:** the MILO letters fill with powder while the 3D starts.
+- **Sound (`lib/sound.ts`, `SoundDirector.tsx`):** off by default; the speaker button in the nav turns it on. Every sound is synthesised with Web Audio, so there are no audio files:
+  - a lid pop and the pour
+  - spoon clinks while you stir
+  - a gloop at each dive
+  - a chime per vitamin or mineral
+  - a whoosh as the globe turns
+  - the net swish
+  - ice, crunch and spoon sounds in the builder
+- **Haptics:** while sound is on, phones that support it give a short buzz on the dive, the swish and the crunch.
+
 ## Edit the words and facts
 
 | What | Where |

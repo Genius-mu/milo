@@ -10,6 +10,7 @@ export const en: Copy = {
     global: 'Global',
     nigeria: 'Nigeria',
     skip: 'Skip to content',
+    sound: 'Sound',
   },
   intro: { loading: 'Opening the tin' },
   hero: {

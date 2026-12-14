@@ -8,7 +8,7 @@ export default function Grain() {
   const c = copy.grain
   return (
     <Scene id="grain" theme="cream" pin={280} steps={c.steps.length}>
-      <Heading id="grain" eyebrow={c.eyebrow} title={c.title} />
+      <Heading powder id="grain" eyebrow={c.eyebrow} title={c.title} />
       <p className="lede reveal mt-5" style={d(2)}>
         {c.body}
       </p>

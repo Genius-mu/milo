@@ -27,6 +27,8 @@ export const immersion = {
   stir: 0,
   /** World position of the centre of the drink's surface (written by Pour). */
   surface: new THREE.Vector3(),
+  /** How fast the drink is turning (written by Pour, used for the spoon clinks). */
+  spin: 0,
   /** Glass radius in world units (written by Pour). */
   surfaceR: 0.5,
 }

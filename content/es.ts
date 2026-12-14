@@ -8,6 +8,7 @@ export const es: Copy = {
     global: 'Global',
     nigeria: 'Nigeria',
     skip: 'Ir al contenido',
+    sound: 'Sonido',
   },
   intro: { loading: 'Abriendo la lata' },
   hero: {

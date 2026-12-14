@@ -31,7 +31,7 @@ function poseFor(id: SectionId, t: number, mobile: boolean): Pose | null {
     case 'quality':
       return { ...ZERO, x: qualityTinX(s.pin), y: -0.05, rz: Math.sin(t * 2) * 0.04, s: 0.62 }
     case 'since':
-      return { ...ZERO, y: mobile ? 0.85 : 0, rx: 0.1, rz: 0.08, s: mobile ? 0.62 : 1.1, vintage: 1 - smooth((s.pin - 0.1) / 0.7) }
+      return { ...ZERO, y: mobile ? 1.15 : 0, rx: 0.1, rz: 0.08, s: mobile ? 0.42 : 1.1, vintage: 1 - smooth((s.pin - 0.1) / 0.7) }
     case 'footer':
       return { ...ZERO, y: mobile ? 0.55 : 0.15, rx: 0.1, s: mobile ? 0.8 : 0.95 }
     default:

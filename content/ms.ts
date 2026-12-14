@@ -8,6 +8,7 @@ export const ms: Copy = {
     global: 'Global',
     nigeria: 'Nigeria',
     skip: 'Langkau ke kandungan',
+    sound: 'Bunyi',
   },
   intro: { loading: 'Membuka tin' },
   hero: {

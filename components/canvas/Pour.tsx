@@ -125,6 +125,7 @@ export default function Pour() {
       const idle = s.on < 0.05
       s.auto = damp(s.auto, idle ? 1.4 * immersion.stir : 0, 3, dt)
       s.spin = damp(s.spin, s.auto, 0.9, dt)
+      immersion.spin = s.spin
       s.on = damp(s.on, 0, 6, dt)
       s.spoonAng += s.auto * dt * 1.6
       let ptrOn = s.on

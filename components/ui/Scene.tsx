@@ -33,13 +33,14 @@ export default function Scene({ id, theme, pin, steps, media, minHeight, childre
 }
 
 /** Eyebrow + big headline, used by every scene. */
-export function Heading({ id, eyebrow, title, xl }: { id: SectionId; eyebrow: string; title: string; xl?: boolean }) {
+/** powder: the headline is an outline that fills with malt powder as the scene plays (pinned scenes). */
+export function Heading({ id, eyebrow, title, xl, powder }: { id: SectionId; eyebrow: string; title: string; xl?: boolean; powder?: boolean }) {
   return (
     <>
       <p className="eyebrow reveal" style={{ '--d': 0 } as React.CSSProperties}>
         {eyebrow}
       </p>
-      <h2 id={`h-${id}`} className={`display reveal mt-3 ${xl ? 'display-xl' : ''}`} style={{ '--d': 1 } as React.CSSProperties}>
+      <h2 id={`h-${id}`} className={`display reveal mt-3 ${xl ? 'display-xl' : ''} ${powder ? 'powder-title' : ''}`} style={{ '--d': 1 } as React.CSSProperties}>
         {title}
       </h2>
     </>
